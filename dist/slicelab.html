@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SliceLab — Cook's Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — slicelab.css
+   All visual styles. No logic, no data.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --bg: #FAFAF8; --bg2: #ffffff; --bg3: #F2F0EC;
+  --border: rgba(0,0,0,0.08); --border-hover: rgba(0,0,0,0.18);
+  --text: #111111; --text2: #666660; --text3: #999993;
+  --red: #B83A2E; --red-light: #9e2e23; --red-dim: rgba(184,58,46,0.08);
+  --amber: #8a5a10; --amber-dim: rgba(201,138,46,0.1);
+  --teal: #0f6e56; --teal-dim: rgba(46,158,117,0.1);
+  --blue: #185fa5; --blue-dim: rgba(58,122,184,0.1);
+}
+html { color-scheme: light only; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #FAFAF8 !important; color: #111111 !important; min-height: 100vh; font-size: 14px; line-height: 1.5; }
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── NAV ─────────────────────────────────────────────────── */
+nav { display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 56px; border-bottom: 1px solid var(--border); background: var(--bg2); position: sticky; top: 0; z-index: 100; }
+.nav-logo { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.nav-logo span { color: var(--red); }
+.nav-logo-sub { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; border-left: 1px solid var(--border); padding-left: 10px; margin-left: 4px; }
+.nav-tabs { display: flex; gap: 2px; }
+.nav-tab { padding: 6px 16px; font-size: 13px; color: var(--text2); cursor: pointer; border-radius: 6px; transition: all 0.15s; border: 1px solid transparent; font-family: 'DM Sans', sans-serif; }
+.nav-tab:hover { color: var(--text); background: var(--bg3); }
+.nav-tab.active { color: var(--text); background: var(--bg3); border-color: var(--border); }
+
+/* ── LAYOUT ──────────────────────────────────────────────── */
+main { flex: 1; padding: 2rem; max-width: 1400px; margin: 0 auto; width: 100%; }
+.view { display: none; }
+.view.active { display: block; }
+.section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--text); letter-spacing: -0.02em; }
+.section-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); letter-spacing: 0.08em; }
+
+/* ── FILTER DROPDOWNS ────────────────────────────────────── */
+.filter-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.fdd { position: relative; display: inline-block; }
+.fdd-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 14px; font-size: 12.5px; font-family: 'DM Sans', sans-serif;
+  color: var(--text); background: var(--bg2);
+  border: 1px solid var(--border-hover); border-radius: 6px;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s, color 0.15s;
+  white-space: nowrap; user-select: none; line-height: 1;
+}
+.fdd-btn:hover { border-color: var(--text); }
+.fdd-btn.has-selection { background: var(--red-dim); border-color: var(--red); color: var(--red-light); }
+.fdd-chevron { font-size: 8px; color: var(--text3); transition: transform 0.18s; display: inline-block; margin-top: 1px; }
+.fdd.open .fdd-chevron { transform: rotate(180deg); }
+.fdd-btn.has-selection .fdd-chevron { color: var(--red-light); }
+.fdd-panel {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0;
+  min-width: 180px; background: var(--bg2);
+  border: 1px solid var(--border-hover); border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  z-index: 150; overflow: hidden;
+  animation: ddFade 0.15s ease;
+}
+.fdd.open .fdd-panel { display: block; }
+@keyframes ddFade { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.fdd-option {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; font-size: 12.5px; font-family: 'DM Sans', sans-serif;
+  color: var(--text2); cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+  border-bottom: 1px solid var(--border);
+}
+.fdd-option:last-child { border-bottom: none; }
+.fdd-option:hover { background: var(--bg3); color: var(--text); }
+.fdd-option.selected { color: var(--red-light); font-weight: 500; }
+.fdd-option.selected::after { content: '✓'; font-size: 10px; color: var(--red-light); }
+.filter-clear { padding: 7px 12px; font-size: 11.5px; font-family: 'DM Sans', sans-serif; color: var(--text3); cursor: pointer; border: none; background: none; transition: color 0.15s; display: none; }
+.filter-clear:hover { color: var(--red-light); }
+.filter-clear.visible { display: block; }
+
+/* ── PIZZA CARDS — Level 1 ───────────────────────────────── */
+.pizza-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.pizza-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.18s, box-shadow 0.2s; }
+.pizza-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.07); }
+
+/* banner image — 1.5x height = 165px */
+.pizza-card-image { width: 100%; height: 165px; object-fit: cover; object-position: center; display: block; background: var(--bg3); }
+.pizza-card-image-fallback { width: 100%; height: 165px; background: linear-gradient(135deg, var(--bg3) 0%, #e8e4de 100%); display: flex; align-items: center; justify-content: center; }
+.pizza-card-image-fallback span { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.pizza-card-body { padding: 13px 16px 14px; }
+.pizza-card-name { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 4px; }
+.pizza-card-liner { font-size: 11.5px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+.pizza-card-stats { display: flex; gap: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
+.pizza-card-stat { display: flex; flex-direction: column; gap: 2px; }
+.pizza-stat-label { font-size: 8px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; }
+/* Character left, Hydration right */
+.pizza-stat-value { font-family: 'DM Sans', sans-serif; font-size: 11.5px; color: var(--text2); font-weight: 400; }
+.pizza-stat-value.hydration { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500; }
+
+/* ── STYLE DETAIL — Level 2 ──────────────────────────────── */
+.style-overlay { display: none; position: fixed; inset: 0; background: rgba(17,17,17,0); z-index: 200; transition: background 0.3s ease; }
+.style-overlay.open { display: block; }
+.style-overlay.visible { background: rgba(17,17,17,0.6); }
+.style-detail { position: fixed; z-index: 300; background: var(--bg2); border: 1px solid var(--border-hover); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.2); display: none; flex-direction: column; }
+.style-detail.open { display: flex; }
+.style-detail-hero { width: 100%; height: 160px; object-fit: cover; object-position: center; display: block; flex-shrink: 0; }
+.style-detail-hero-fallback { width: 100%; height: 80px; background: linear-gradient(135deg, var(--bg3) 0%, #e0dbd3 100%); flex-shrink: 0; }
+.style-detail-header { padding: 16px 22px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-shrink: 0; }
+.style-detail-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+.style-detail-meta { display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
+.sd-close { width: 30px; height: 30px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+.sd-close:hover { background: var(--red-dim); color: var(--red-light); border-color: var(--red); }
+.style-detail-body { padding: 18px 22px 22px; overflow-y: auto; flex: 1; }
+.sd-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.sd-spec { background: var(--bg3); border-radius: 8px; padding: 8px 10px; }
+.sd-spec-label { font-size: 8px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+.sd-spec-value { font-size: 12px; color: var(--text); font-weight: 500; line-height: 1.3; }
+.sd-spec-value.hot { color: var(--red-light); font-family: 'DM Mono', monospace; }
+.sd-notes { font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 22px; padding: 12px 14px; background: var(--bg3); border-radius: 8px; border-left: 3px solid var(--red); }
+.sd-notes strong { color: var(--text); font-weight: 500; }
+.sd-section-label { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.sd-recipes-grid { display: flex; flex-direction: column; gap: 8px; }
+.sd-recipe-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; cursor: pointer; transition: border-color 0.18s, box-shadow 0.18s, transform 0.15s; display: flex; align-items: center; gap: 12px; }
+.sd-recipe-card:hover { border-color: var(--red); box-shadow: 0 3px 12px rgba(184,58,46,0.08); transform: translateX(2px); }
+.sd-recipe-main { flex: 1; min-width: 0; }
+.sd-recipe-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; line-height: 1.3; }
+.sd-recipe-author { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+.sd-recipe-diff { font-size: 11px; color: var(--text2); font-style: italic; line-height: 1.4; }
+.sd-recipe-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.sd-recipe-hydration { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--red-light); font-weight: 500; }
+.sd-recipe-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+.sd-recipe-arrow { font-size: 14px; color: var(--text3); transition: color 0.15s, transform 0.15s; flex-shrink: 0; }
+.sd-recipe-card:hover .sd-recipe-arrow { color: var(--red-light); transform: translateX(2px); }
+.sd-no-recipes { font-size: 12px; color: var(--text3); font-style: italic; padding: 12px 0; }
+
+/* ── BADGES ──────────────────────────────────────────────── */
+.badge { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; font-family: 'DM Mono', monospace; letter-spacing: 0.04em; flex-shrink: 0; }
+.badge-italian { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(46,158,117,0.25); }
+.badge-american { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(58,122,184,0.25); }
+.badge-british { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(201,138,46,0.25); }
+.badge-hybrid { background: var(--red-dim); color: var(--red-light); border: 1px solid rgba(184,58,46,0.25); }
+
+/* ── COOKBOOK CARDS ──────────────────────────────────────── */
+.recipe-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.recipe-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 10px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s; display: flex; flex-direction: column; gap: 7px; }
+.recipe-card:hover { border-color: var(--red); box-shadow: 0 4px 16px rgba(184,58,46,0.08); transform: translateY(-2px); }
+.recipe-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.recipe-card-title { font-family: 'DM Serif Display', serif; font-size: 14px; color: var(--text); letter-spacing: -0.01em; line-height: 1.3; flex: 1; }
+.recipe-card-source { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; flex-shrink: 0; }
+.recipe-card-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.recipe-card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.recipe-tag { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text3); padding: 2px 6px; background: var(--bg3); border-radius: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+.recipe-card-stats { display: flex; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); margin-top: auto; }
+.recipe-card-stat { display: flex; flex-direction: column; gap: 1px; }
+.recipe-card-stat-label { font-size: 8px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+.recipe-card-stat-value { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--red-light); font-weight: 500; }
+.recipe-card-stat-value.neutral { color: var(--text2); }
+.diff-dots { display: flex; gap: 3px; margin-top: 2px; }
+.diff-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+.diff-dot.filled { background: var(--red); }
+.no-results { padding: 48px 0; text-align: center; color: var(--text3); font-size: 13px; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; }
+
+/* ── RECIPE EXPANDED — Level 3 ───────────────────────────── */
+.flip-overlay { display: none; position: fixed; inset: 0; background: rgba(17,17,17,0); z-index: 400; transition: background 0.3s ease; }
+.flip-overlay.open { display: block; }
+.flip-overlay.visible { background: rgba(17,17,17,0.5); }
+.recipe-expanded { position: fixed; z-index: 500; background: var(--bg2); border: 1px solid var(--border-hover); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.22); display: none; flex-direction: column; }
+.recipe-expanded.open { display: flex; }
+.exp-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-shrink: 0; }
+.exp-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+.exp-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.exp-source-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 0.05em; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; }
+.exp-close { width: 30px; height: 30px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+.exp-close:hover { background: var(--red-dim); color: var(--red-light); border-color: var(--red); }
+.exp-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+.exp-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.exp-spec { background: var(--bg3); border-radius: 8px; padding: 8px 10px; }
+.exp-spec-label { font-size: 8px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+.exp-spec-value { font-size: 12px; color: var(--text); font-weight: 500; }
+.exp-spec-value.hot { color: var(--red-light); font-family: 'DM Mono', monospace; }
+.exp-section-title { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+.exp-ingredients { list-style: none; margin-bottom: 16px; }
+.exp-ingredients li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text); }
+.exp-ingredients li:last-child { border-bottom: none; }
+.exp-ing-amount { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--red-light); }
+.exp-steps { list-style: none; margin-bottom: 16px; }
+.exp-steps li { display: flex; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--text2); line-height: 1.6; }
+.exp-step-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--red); flex-shrink: 0; padding-top: 2px; min-width: 18px; }
+.exp-notes { background: var(--red-dim); border: 1px solid rgba(184,58,46,0.15); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+.exp-notes strong { color: var(--red-light); }
+.exp-personal-notes { background: var(--bg3); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: var(--text2); line-height: 1.6; border: 1px solid var(--border); min-height: 60px; }
+
+/* ── DOUGH CALC ──────────────────────────────────────────── */
+.calc-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+.calc-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.calc-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text); margin-bottom: 4px; }
+.calc-subtitle { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 20px; }
+.calc-row { margin-bottom: 16px; }
+.calc-label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.calc-label span { color: var(--red-light); }
+input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; margin-top: 4px; }
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--red-light); min-width: 40px; text-align: right; }
+.calc-divider { height: 1px; background: var(--border); margin: 20px 0; }
+.output-header { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.output-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card { background: var(--bg3); border-radius: 10px; padding: 14px 16px; }
+.stat-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.stat-value { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); letter-spacing: -0.02em; line-height: 1; }
+.stat-unit { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.ingredients-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+.ingredients-table th { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; text-align: left; padding: 0 0 8px; border-bottom: 1px solid var(--border); }
+.ingredients-table td { padding: 9px 0; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--border); }
+.ingredients-table tr:last-child td { border-bottom: none; }
+.ingredients-table td:last-child { text-align: right; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--red-light); }
+.ingredients-table td.pct { color: var(--text3); font-family: 'DM Mono', monospace; font-size: 11px; text-align: right; padding-right: 16px; }
+.style-preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.style-preset { padding: 8px 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.15s; text-align: center; }
+.style-preset:hover { border-color: var(--border-hover); }
+.style-preset.active { background: var(--red-dim); border-color: var(--red); }
+.style-preset-name { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.style-preset.active .style-preset-name { color: var(--red-light); }
+.style-preset-hydration { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+
+/* ── ANIMATIONS ──────────────────────────────────────────── */
+.card-enter { animation: cardFade 0.3s ease forwards; }
+@keyframes cardFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SCROLLBAR ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .calc-layout { grid-template-columns: 1fr; }
+  nav { padding: 0 1rem; }
+  main { padding: 1.25rem; }
+  .nav-logo-sub { display: none; }
+  .sd-specs { grid-template-columns: 1fr 1fr; }
+  .exp-specs { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .nav-tab { padding: 6px 10px; font-size: 12px; }
+  .pizza-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav>
+    <div class="nav-logo">Slice<span>Lab</span><span class="nav-logo-sub">Cook's Reference</span></div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showView('pizza', this)">Pizza</div>
+      <div class="nav-tab" onclick="showView('recipes', this)">Cookbook</div>
+      <div class="nav-tab" onclick="showView('calc', this)">Dough Calc</div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ═══ PIZZA TAB ═══════════════════════════════════════ -->
+    <div id="view-pizza" class="view active">
+      <div class="section-header">
+        <div class="section-title">Pizza Styles</div>
+        <div class="section-count" id="pizza-count">13 styles</div>
+      </div>
+      <div class="filter-bar">
+        <div class="fdd" id="fdd-pizzastyle">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-pizzastyle')">
+            <span class="fdd-label">Pizza Style</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="filterPizzaDd('all',this)">All Styles</div>
+            <div class="fdd-option" data-val="neapolitan" onclick="filterPizzaDd('neapolitan',this)">Neapolitan</div>
+            <div class="fdd-option" data-val="new-york" onclick="filterPizzaDd('new-york',this)">New York</div>
+            <div class="fdd-option" data-val="london" onclick="filterPizzaDd('london',this)">London</div>
+            <div class="fdd-option" data-val="roman" onclick="filterPizzaDd('roman',this)">Roman</div>
+            <div class="fdd-option" data-val="deep-dish" onclick="filterPizzaDd('deep-dish',this)">Deep Dish</div>
+            <div class="fdd-option" data-val="tavern" onclick="filterPizzaDd('tavern',this)">Thin & Cracker</div>
+            <div class="fdd-option" data-val="pan" onclick="filterPizzaDd('pan',this)">Sicilian & Pan</div>
+          </div>
+        </div>
+        <button class="filter-clear" id="pizza-clear" onclick="clearPizzaFilter()">Clear</button>
+      </div>
+      <div class="pizza-grid" id="pizza-grid"></div>
+    </div>
+
+    <!-- ═══ COOKBOOK TAB ═════════════════════════════════════ -->
+    <div id="view-recipes" class="view">
+      <div class="section-header">
+        <div class="section-title">Cookbook</div>
+        <div class="section-count" id="recipes-count"></div>
+      </div>
+      <div class="filter-bar">
+        <div class="fdd" id="fdd-mealtype">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-mealtype')">
+            <span class="fdd-label">Meal Type</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="setCbFilter('mealType','all','fdd-mealtype',this)">All</div>
+            <div class="fdd-option" data-val="main" onclick="setCbFilter('mealType','main','fdd-mealtype',this)">Main</div>
+            <div class="fdd-option" data-val="baking" onclick="setCbFilter('mealType','baking','fdd-mealtype',this)">Baking</div>
+            <div class="fdd-option" data-val="dessert" onclick="setCbFilter('mealType','dessert','fdd-mealtype',this)">Dessert</div>
+            <div class="fdd-option" data-val="breakfast" onclick="setCbFilter('mealType','breakfast','fdd-mealtype',this)">Breakfast</div>
+            <div class="fdd-option" data-val="appetizer" onclick="setCbFilter('mealType','appetizer','fdd-mealtype',this)">Appetizer</div>
+            <div class="fdd-option" data-val="side" onclick="setCbFilter('mealType','side','fdd-mealtype',this)">Side</div>
+          </div>
+        </div>
+        <div class="fdd" id="fdd-ingredient">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-ingredient')">
+            <span class="fdd-label">Ingredient</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="setCbFilter('ingredient','all','fdd-ingredient',this)">All</div>
+            <div class="fdd-option" data-val="chicken" onclick="setCbFilter('ingredient','chicken','fdd-ingredient',this)">Chicken</div>
+            <div class="fdd-option" data-val="beef" onclick="setCbFilter('ingredient','beef','fdd-ingredient',this)">Beef</div>
+            <div class="fdd-option" data-val="pork" onclick="setCbFilter('ingredient','pork','fdd-ingredient',this)">Pork</div>
+            <div class="fdd-option" data-val="lamb" onclick="setCbFilter('ingredient','lamb','fdd-ingredient',this)">Lamb</div>
+            <div class="fdd-option" data-val="seafood" onclick="setCbFilter('ingredient','seafood','fdd-ingredient',this)">Seafood</div>
+            <div class="fdd-option" data-val="vegetables" onclick="setCbFilter('ingredient','vegetables','fdd-ingredient',this)">Vegetables</div>
+            <div class="fdd-option" data-val="bread-dough" onclick="setCbFilter('ingredient','bread-dough','fdd-ingredient',this)">Bread & Dough</div>
+            <div class="fdd-option" data-val="eggs-dairy" onclick="setCbFilter('ingredient','eggs-dairy','fdd-ingredient',this)">Eggs & Dairy</div>
+            <div class="fdd-option" data-val="fruit" onclick="setCbFilter('ingredient','fruit','fdd-ingredient',this)">Fruit</div>
+          </div>
+        </div>
+        <div class="fdd" id="fdd-dietary">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-dietary')">
+            <span class="fdd-label">Dietary</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="setCbFilter('dietary','all','fdd-dietary',this)">All</div>
+            <div class="fdd-option" data-val="vegetarian" onclick="setCbFilter('dietary','vegetarian','fdd-dietary',this)">Vegetarian</div>
+            <div class="fdd-option" data-val="pescatarian" onclick="setCbFilter('dietary','pescatarian','fdd-dietary',this)">Pescatarian</div>
+            <div class="fdd-option" data-val="gluten-free" onclick="setCbFilter('dietary','gluten-free','fdd-dietary',this)">Gluten Free</div>
+            <div class="fdd-option" data-val="dairy-free" onclick="setCbFilter('dietary','dairy-free','fdd-dietary',this)">Dairy Free</div>
+          </div>
+        </div>
+        <button class="filter-clear" id="cb-clear" onclick="clearCbFilters()">Clear all</button>
+      </div>
+      <div class="recipe-cards-grid" id="recipes-grid"></div>
+      <div class="no-results" id="no-results" style="display:none;">No recipes match these filters.</div>
+    </div>
+
+    <!-- ═══ DOUGH CALC TAB ═══════════════════════════════════ -->
+    <div id="view-calc" class="view">
+      <div class="section-header">
+        <div class="section-title">Dough Calculator</div>
+        <div class="section-count">Baker's percentages</div>
+      </div>
+      <div class="calc-layout">
+        <div class="calc-panel">
+          <div class="calc-title">Style preset</div>
+          <div class="calc-subtitle">Pick a style to pre-fill specs</div>
+          <div class="style-preset-grid" id="preset-grid"></div>
+          <div class="calc-divider"></div>
+          <div class="calc-row"><div class="calc-label">Number of dough balls<span id="balls-val">4</span></div><div class="range-row"><input type="range" id="balls" min="1" max="12" value="4" step="1" oninput="updateCalc()"><span class="range-val" id="balls-display">4</span></div></div>
+          <div class="calc-row"><div class="calc-label">Ball weight (g)<span id="weight-val">280g</span></div><div class="range-row"><input type="range" id="ballweight" min="200" max="450" value="280" step="5" oninput="updateCalc()"><span class="range-val" id="ballweight-display">280g</span></div></div>
+          <div class="calc-row"><div class="calc-label">Hydration<span id="hydration-val">62%</span></div><div class="range-row"><input type="range" id="hydration" min="50" max="90" value="62" step="1" oninput="updateCalc()"><span class="range-val" id="hydration-display">62%</span></div></div>
+          <div class="calc-divider"></div>
+          <div class="calc-row"><div class="calc-label">Salt %<span id="salt-val">2.8%</span></div><div class="range-row"><input type="range" id="salt" min="1.5" max="4" value="2.8" step="0.1" oninput="updateCalc()"><span class="range-val" id="salt-display">2.8%</span></div></div>
+          <div class="calc-row"><div class="calc-label">Yeast % (active dry)<span id="yeast-val">0.2%</span></div><div class="range-row"><input type="range" id="yeast" min="0.05" max="2" value="0.2" step="0.05" oninput="updateCalc()"><span class="range-val" id="yeast-display">0.2%</span></div></div>
+          <div class="calc-row"><div class="calc-label">Oil %<span id="oil-val">0%</span></div><div class="range-row"><input type="range" id="oil" min="0" max="8" value="0" step="0.5" oninput="updateCalc()"><span class="range-val" id="oil-display">0%</span></div></div>
+        </div>
+        <div>
+          <div class="calc-panel">
+            <div class="output-header">Output — grams per batch</div>
+            <div class="output-stats">
+              <div class="stat-card"><div class="stat-label">Total dough</div><div class="stat-value" id="out-total">1120</div><div class="stat-unit">grams</div></div>
+              <div class="stat-card"><div class="stat-label">Total flour</div><div class="stat-value" id="out-flour">672</div><div class="stat-unit">grams</div></div>
+              <div class="stat-card"><div class="stat-label">Per ball</div><div class="stat-value" id="out-ball">280</div><div class="stat-unit">grams</div></div>
+              <div class="stat-card"><div class="stat-label">Balls</div><div class="stat-value" id="out-balls">4</div><div class="stat-unit">pizzas</div></div>
+            </div>
+            <table class="ingredients-table">
+              <thead><tr><th>Ingredient</th><th class="pct" style="text-align:right;padding-right:16px">Baker's %</th><th style="text-align:right">Grams</th></tr></thead>
+              <tbody id="calc-table"></tbody>
+            </table>
+            <div id="calc-notes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ LEVEL 2 — STYLE DETAIL OVERLAY ══════════════════════ -->
+<div class="style-overlay" id="style-overlay" onclick="closeStyleDetail()"></div>
+<div class="style-detail" id="style-detail">
+  <div id="sd-hero-wrap"></div>
+  <div class="style-detail-header">
+    <div><div class="style-detail-title" id="sd-title"></div><div class="style-detail-meta" id="sd-meta"></div></div>
+    <div class="sd-close" onclick="closeStyleDetail()">✕</div>
+  </div>
+  <div class="style-detail-body" id="sd-body"></div>
+</div>
+
+<!-- ═══ LEVEL 3 — RECIPE DEEP DIVE ══════════════════════════ -->
+<div class="flip-overlay" id="flip-overlay" onclick="closeExpanded()"></div>
+<div class="recipe-expanded" id="recipe-expanded">
+  <div class="exp-header">
+    <div><div class="exp-title" id="exp-title"></div><div class="exp-meta" id="exp-meta"></div></div>
+    <div class="exp-close" onclick="closeExpanded()">✕</div>
+  </div>
+  <div class="exp-body" id="exp-body"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/data/styles.js
+   Pizza style objects only. No logic, no functions.
+   To add a style: append an object to STYLES following the pattern.
+   ═══════════════════════════════════════════════════════════ */
+
+// ── PIZZA STYLES DATA (unchanged) ──
+const STYLES = [
+  { id:'neapolitan', title:'Neapolitan', origin:'Naples, Italy', filterTags:['neapolitan'], badge:'Italian', badgeClass:'badge-italian', liner:'The original. Wood-fired, 90 seconds, leopard spots.', hydration:'58–65%', character:'Puffy cornicione · thin center · charred spots', image:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'58–65%',hot:true},{label:'Flour',value:'00 Flour (Caputo)',hot:false},{label:'Bake temp',value:'800–900°F',hot:true},{label:'Bake time',value:'60–90 sec',hot:true},{label:'Fermentation',value:'24–72h cold',hot:false},{label:'Dough ball',value:'250–280g',hot:false},{label:'Oven',value:'Wood-fired dome',hot:false},{label:'Diameter',value:'10–12"',hot:false}],
+    notes:'<strong>Key:</strong> Flour + water + salt + yeast only (AVPN). Thin center, puffy leopard cornicione. San Marzano tomatoes, bufala or fior di latte. Max 3 toppings.',
+    recipeIds:['gozney-simple','gozney-overnight','gozney-biga','gozney-sourdough'] },
+  { id:'neo-neapolitan', title:'Neo-Neapolitan', origin:'Modern evolution', filterTags:['neapolitan'], badge:'Hybrid', badgeClass:'badge-hybrid', liner:'Neapolitan DNA, lower temp, more flexibility.', hydration:'62–68%', character:'Leopard char · less soupy center · bigger diameter', image:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'62–68%',hot:true},{label:'Flour',value:'00 or blend',hot:false},{label:'Bake temp',value:'700–730°F',hot:true},{label:'Bake time',value:'2–2.5 min',hot:true},{label:'Fermentation',value:'24–48h cold',hot:false},{label:'Dough ball',value:'250–280g',hot:false},{label:'Oven',value:'Wood, gas, electric',hot:false},{label:'Diameter',value:'10–13"',hot:false}],
+    notes:'<strong>Key:</strong> Same dough as Neapolitan, slightly lower temp = less soupy center, still leopard spots. More flexible toppings. Your Dome XL setup running hotter hits this zone perfectly.',
+    recipeIds:['gozney-biga','gozney-sourdough','gozney-thin-crispy'] },
+  { id:'canotto', title:'Canotto', origin:'Modern Italian', filterTags:['neapolitan'], badge:'Hybrid', badgeClass:'badge-hybrid', liner:'Extreme cornicione. The inflatable boat of pizza.', hydration:'75–85%', character:'Massive hollow rim · ultra-open crumb · delicate', image:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'75–85%',hot:true},{label:'Flour',value:'00 flour, long ferment',hot:false},{label:'Bake temp',value:'750–850°F',hot:true},{label:'Bake time',value:'90 sec – 2 min',hot:true},{label:'Fermentation',value:'48–72h+ cold',hot:false},{label:'Character',value:'Massive ballooned crust',hot:false},{label:'Handling',value:'Extremely gentle',hot:false},{label:'Oven',value:'Wood-fired or gas dome',hot:false}],
+    notes:'<strong>Key:</strong> Named for the inflatable boat its crust resembles. Extreme hydration + long ferment + gentle handling = massive hollow air pockets in the rim.',
+    recipeIds:['gozney-biga'] },
+  { id:'new-york', title:'New York Style', origin:'New York City', filterTags:['new-york'], badge:'American', badgeClass:'badge-american', liner:'Big, foldable, low-moisture mozz. The iconic slice.', hydration:'58–65%', character:'Fold-ready · crispy edge · chewy interior', image:'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'58–65%',hot:true},{label:'Flour',value:'High-gluten bread flour',hot:false},{label:'Bake temp',value:'500–550°F',hot:true},{label:'Bake time',value:'4–7 min',hot:true},{label:'Fermentation',value:'24–72h cold',hot:false},{label:'Dough ball',value:'450–500g (18")',hot:false},{label:'Oven',value:'Gas deck',hot:false},{label:'Diameter',value:'18–24" · 8 slices',hot:false}],
+    notes:'<strong>Key:</strong> Olive oil + sugar in dough. Low-moisture shredded mozzarella. Cooked tomato sauce. Must fold lengthwise. High-gluten flour is the key differentiator.',
+    recipeIds:['gozney-ny','gozney-thin-crispy'] },
+  { id:'nj-tomato', title:'NJ Tomato Pie', origin:'New Jersey', filterTags:['new-york'], badge:'American', badgeClass:'badge-american', liner:'Sauce is the hero. Cheese is optional.', hydration:'60–65%', character:'Sauce-forward · thin · sturdy · no-frills', image:'https://images.unsplash.com/photo-1589840700256-41c5d84f9e44?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'60–65%',hot:true},{label:'Flour',value:'Bread flour',hot:false},{label:'Bake temp',value:'500–600°F',hot:true},{label:'Bake time',value:'8–12 min',hot:false},{label:'Fermentation',value:'24–48h cold',hot:false},{label:'Build',value:'Crust → cheese → sauce on top',hot:false},{label:'Cheese',value:'Minimal or none',hot:false},{label:'Oven',value:'Gas deck or coal',hot:false}],
+    notes:'<strong>Key:</strong> Sauce goes on last. Sauce is the hero. Old-school NJ bakery pizzeria tradition.',
+    recipeIds:['gozney-ny'] },
+  { id:'new-haven', title:'New Haven Apizza', origin:'New Haven, CT', filterTags:['new-york'], badge:'American', badgeClass:'badge-american', liner:'"Ah-beetz." Coal-fired, heavy char, cheese optional.', hydration:'55–60%', character:'Heavy char · dry · chewy · coal-fired blistering', image:'https://images.unsplash.com/photo-1528137871618-79d2761e3fd5?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'55–60%',hot:true},{label:'Flour',value:'Bread flour ~13% protein',hot:false},{label:'Bake temp',value:'650–1000°F',hot:true},{label:'Bake time',value:'8–12 min',hot:false},{label:'Fermentation',value:'48–96h cold',hot:false},{label:'Oven',value:'Coal-fired brick',hot:false},{label:'Shape',value:'Oblong / irregular',hot:false},{label:'Default',value:'Tomato + pecorino only',hot:false}],
+    notes:'<strong>Key:</strong> Cheese optional. Heavy char is intentional. Signature: white clam pie. Frank Pepe\'s, 1925.',
+    recipeIds:[] },
+  { id:'london-electric', title:'London Style', origin:'London, UK', filterTags:['london'], badge:'British', badgeClass:'badge-british', liner:'Electric deck, NY size, Neapolitan soul.', hydration:'62–70%', character:'Chewy + crispy · blistered char · sourdough-dominant', image:'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'62–70%',hot:true},{label:'Flour',value:'00 or bread flour blend',hot:false},{label:'Bake temp',value:'650–720°F',hot:true},{label:'Bake time',value:'4–7 min',hot:true},{label:'Fermentation',value:'48h+ sourdough preferred',hot:false},{label:'Oven',value:'Electric deck',hot:false},{label:'Diameter',value:'16–18"',hot:false},{label:'Character',value:'NY size, Neo char',hot:false}],
+    notes:'<strong>Key:</strong> Defining trait = electric deck oven. NY size + foldability with Neapolitan-style blistered char. Sourdough dominant. Key spots: Gracey\'s, Vincenzo\'s, Dough Hands.',
+    recipeIds:['gozney-thin-crispy','gozney-sourdough'] },
+  { id:'roman-taglio', title:'Roman al Taglio', origin:'Rome, Italy', filterTags:['roman'], badge:'Italian', badgeClass:'badge-italian', liner:'Sold by the cut. Incredibly crispy, sold by weight.', hydration:'75–85%', character:'Shattering crust · airy open crumb · rectangular', image:'https://images.unsplash.com/photo-1601924582970-9238bcb495d9?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'75–85%',hot:true},{label:'Flour',value:'00 or bread flour',hot:false},{label:'Bake temp',value:'480–500°F',hot:true},{label:'Bake time',value:'8–15 min',hot:false},{label:'Fermentation',value:'48–72h cold',hot:false},{label:'Shape',value:'Rectangular tray',hot:false},{label:'Oven',value:'Gas/electric deck',hot:false},{label:'Serve',value:'By weight, room temp',hot:false}],
+    notes:'<strong>Key:</strong> Very high hydration — almost pourable. Incredibly crispy exterior, open airy crumb. Baked in large rectangular trays, sold by weight.',
+    recipeIds:[] },
+  { id:'chicago-deep', title:'Chicago Deep Dish', origin:'Chicago, IL', filterTags:['deep-dish'], badge:'American', badgeClass:'badge-american', liner:'Fork and knife. Sauce on top. Born 1943.', hydration:'55–65%', character:'Buttery crust · chunky sauce on top · pie-like', image:'https://images.unsplash.com/photo-1555072956-7758afb20e8f?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'55–65%',hot:true},{label:'Flour',value:'AP or bread + butter/oil',hot:false},{label:'Bake temp',value:'400–450°F',hot:true},{label:'Bake time',value:'25–35 min',hot:false},{label:'Fermentation',value:'Overnight cold rest',hot:false},{label:'Pan',value:'Deep round, 2–3" sides',hot:false},{label:'Crust',value:'1–2" + deep sides',hot:false},{label:'Build',value:'Dough → cheese → fill → sauce',hot:false}],
+    notes:'<strong>Key:</strong> Dough pressed up sides not rolled. Buttery/flaky. Sauce goes on top. Fork and knife. Born at Pizzeria Uno, 1943.',
+    recipeIds:[] },
+  { id:'chicago-tavern', title:'Chicago Tavern Style', origin:'Chicago, IL', filterTags:['tavern'], badge:'American', badgeClass:'badge-american', liner:'Cracker thin. Party cut. More local than deep dish.', hydration:'45–55%', character:'Cracker snap · edge-to-edge toppings · square cut', image:'https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'45–55%',hot:true},{label:'Flour',value:'AP flour',hot:false},{label:'Bake temp',value:'450–500°F',hot:true},{label:'Bake time',value:'12–18 min',hot:false},{label:'Fermentation',value:'Minimal / same day',hot:false},{label:'Crust',value:'Paper thin, cracker',hot:false},{label:'Cut',value:'Party cut (squares)',hot:false},{label:'Oven',value:'Gas deck',hot:false}],
+    notes:'<strong>Key:</strong> Very low hydration — rolled, not tossed. No cornicione. Heavy toppings edge-to-edge. Square party cut.',
+    recipeIds:[] },
+  { id:'sicilian', title:'Sicilian (Sfincione)', origin:'Sicily, Italy', filterTags:['pan'], badge:'Italian', badgeClass:'badge-italian', liner:'Thick, pillowy, focaccia-like. Cheese goes under the sauce.', hydration:'70–80%', character:'Pillowy interior · thick crust · cheese under sauce', image:'https://images.unsplash.com/photo-1548369937-47519962c11a?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'70–80%',hot:true},{label:'Flour',value:'Bread flour or semolina',hot:false},{label:'Bake temp',value:'450–500°F',hot:true},{label:'Bake time',value:'20–30 min',hot:false},{label:'Fermentation',value:'2–4h pan proof',hot:false},{label:'Crust',value:'1"+ focaccia-like',hot:false},{label:'Oven',value:'Gas/electric, oiled pan',hot:false},{label:'Build',value:'Cheese under sauce',hot:false}],
+    notes:'<strong>Key:</strong> Authentic sfincione: caciocavallo or pecorino under the sauce. Long pan proof = airy pillowy interior.',
+    recipeIds:['gozney-sicilian'] },
+  { id:'detroit', title:'Detroit Style', origin:'Detroit, MI', filterTags:['pan'], badge:'American', badgeClass:'badge-american', liner:'Blue steel pan. Frico cheese crust. Sauce on top.', hydration:'65–75%', character:'Caramelized frico edge · airy interior · near-fried base', image:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'65–75%',hot:true},{label:'Flour',value:'Bread flour',hot:false},{label:'Bake temp',value:'450–500°F',hot:true},{label:'Bake time',value:'12–18 min',hot:false},{label:'Fermentation',value:'Double rise in pan',hot:false},{label:'Pan',value:'Blue steel 8×10"',hot:false},{label:'Cheese',value:'Wisconsin brick',hot:false},{label:'Build',value:'Toppings → cheese → sauce',hot:false}],
+    notes:'<strong>Key:</strong> Cheese goes edge-to-edge and caramelizes against pan = frico crust. Sauce added last as tire tracks.',
+    recipeIds:[] },
+  { id:'grandma', title:'Grandma (Long Island)', origin:'Long Island, NY', filterTags:['pan'], badge:'American', badgeClass:'badge-american', liner:'Sheet pan, olive oil base, raw sauce drizzled over.', hydration:'65–72%', character:'Dense · near-fried base · raw sauce on top', image:'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&q=70&fit=crop',
+    specs:[{label:'Hydration',value:'65–72%',hot:true},{label:'Flour',value:'Bread flour or AP',hot:false},{label:'Bake temp',value:'450–500°F',hot:true},{label:'Bake time',value:'18–25 min',hot:false},{label:'Fermentation',value:'Short proof, no long rise',hot:false},{label:'Pan',value:'Sheet pan, heavy olive oil',hot:false},{label:'Crust',value:'Thinner than Sicilian, dense',hot:false},{label:'Build',value:'Cheese first → raw sauce',hot:false}],
+    notes:'<strong>Key:</strong> Shorter proof = thinner denser crust vs. Sicilian. Sliced mozz goes first, uncooked crushed tomatoes drizzled over. Originated at Umberto\'s, New Hyde Park NY.',
+    recipeIds:[] },
+];
+
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/data/recipes.js
+   All recipe objects. No logic, no functions.
+
+   cookbookHidden:true  → hidden from Cookbook grid,
+                          still shows in Pizza tab style modals.
+
+   To add a recipe: append an object to RECIPES following the pattern.
+   Required fields: id, title, source, style, difficulty, totalTime,
+   hydration, ovenTemp, bakeTime, ferment, yield, differentiator,
+   tags, ingredients, steps
+   ═══════════════════════════════════════════════════════════ */
+
+// ── RECIPES DATA ──
+// tags: { mealType, ingredient, dietary }
+// mealType: main | baking | dessert | breakfast | appetizer | side
+// ingredient: chicken | beef | pork | lamb | seafood | vegetables | bread-dough | eggs-dairy | fruit
+// dietary: vegetarian | pescatarian | gluten-free | dairy-free | []
+
+const RECIPES = [
+
+// ── PIZZA DOUGHS ──
+  { id:'gozney-simple', cookbookHidden:true, title:'Simple Neapolitan Dough', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/pizza-for-beginners-simple-pizza-dough-recipe', style:'Neapolitan', difficulty:1, totalTime:'3–4 hours', hydration:'62%', ovenTemp:'850°F', bakeTime:'90 sec', ferment:'Same day', yield:'4 × 250g', differentiator:'Same-day. Beginner-friendly.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Type 00 flour',amount:'500g'},{name:'Water',amount:'310g'},{name:'Fine sea salt',amount:'14g'},{name:'Active dry yeast',amount:'2g'}],
+    steps:['Dissolve yeast in all the water.','Add half the flour, mix 30 sec. Add rest of flour, mix 30 sec. Add salt, mix 30 sec.','Knead 10 minutes. Rest 10 min covered.','Shape into smooth ball, build tension. Rest 45 min.','Divide into 250g balls. Proof at room temp 2 hours.','Open, top lightly, bake at 850°F for 90 sec total, turning every 20–30 sec.'],
+    notes:'Perfect starting point. For more flavor, cold ferment 24–72h after balling instead of room temp proof.' },
+
+  { id:'gozney-overnight', cookbookHidden:true, title:'Overnight Dough', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/overnight-pizza-dough', style:'Neapolitan', difficulty:2, totalTime:'24–48 hours', hydration:'62%', ovenTemp:'850°F', bakeTime:'90 sec', ferment:'8h RT or 2 days cold', yield:'4 × 250g', differentiator:'Extended cold ferment. More flavor and digestibility.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Type 00 flour',amount:'500g'},{name:'Water',amount:'310g'},{name:'Fine sea salt',amount:'14g'},{name:'Active dry yeast',amount:'1g'}],
+    steps:['Dissolve yeast in water. Add flour in halves, mixing after each. Add salt.','Knead 10 min, rest 10 min, shape into ball. Rest 45 min.','Divide into 250g balls. Option A: proof 8h RT. Option B: fridge 1–2 days (pull out 6h before).','Open, top, bake at 850°F 90 sec.'],
+    notes:'Reduced yeast + extended ferment = significantly more flavor. 48h cold is the sweet spot.' },
+
+  { id:'gozney-ny', cookbookHidden:true, title:'New York Style Dough', source:'Gozney · Luis Perez', sourceUrl:'https://us.gozney.com/blogs/recipes/new-york-style-pizza-dough-recipe', style:'New York', difficulty:3, totalTime:'24–72 hours', hydration:'65%', ovenTemp:'550–600°F', bakeTime:'5–7 min', ferment:'24–72h cold bulk', yield:'5 × 325g', differentiator:'Poolish pre-ferment. Big 14" pies.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Bread flour (11.75–12.5% protein)',amount:'1000g'},{name:'Water',amount:'600g total'},{name:'Active dry yeast',amount:'2g'},{name:'Preferment/poolish',amount:'200g'},{name:'Fine sea salt',amount:'25g'},{name:'Olive oil',amount:'30g'}],
+    steps:['Add flour and yeast to mixer, mix low 2 min.','Gradually add 472g water until mass forms. Add poolish. Add 30g water to collect flour.','Add salt at 50% speed, oil at 75%, final 98g water at 100%.','Rest 5 min. Divide into 325g balls. Refrigerate 24–48h.','Temper before opening. Press to 14". Top and bake low flame, rotating each minute.'],
+    notes:'Build: aged mozzarella first, sauce, then fresh mozzarella. Poolish adds depth.' },
+
+  { id:'gozney-biga', cookbookHidden:true, title:'100% Biga Dough', source:'Gozney · Adam Atkins', sourceUrl:'https://us.gozney.com/blogs/recipes/100-biga-pizza-dough-recipe', style:'Neo-Neapolitan', difficulty:3, totalTime:'2 days', hydration:'68%', ovenTemp:'750–950°F', bakeTime:'90 sec', ferment:'16–20h biga + 2h final', yield:'6 × 280g', differentiator:'100% pre-ferment. Most flavorful and digestible.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Strong bread flour (Day 1)',amount:'1000g'},{name:'Water cold (Day 1)',amount:'550g'},{name:'Instant yeast (Day 1)',amount:'1g'},{name:'Water (Day 2)',amount:'210g'},{name:'Fine sea salt (Day 2)',amount:'27g'},{name:'Diastatic malt (Day 2)',amount:'5g'}],
+    steps:['Day 1: Mix flour, cold water, yeast to a rough lumpy mass. Cover, ferment 16–20h at 18°C.','Day 2: Break biga into mixer. Add malt + 150g water. Mix slow 5 min.','Add salt, mix fast 4–5 min adding remaining 60g water gradually. Final dough temp 23–24°C.','Fold to smooth and strengthen. Rest 20 min, divide into 6 × 280g balls.','Ready 1–2h after balling at room temp, or fridge until needed.'],
+    notes:'100% of flour goes into the biga on day 1. Incredibly open, flavorful, digestible.' },
+
+  { id:'gozney-sourdough', cookbookHidden:true, title:'Sourdough Pizza — Feng Chen', source:'Gozney · Feng Chen', sourceUrl:'https://us.gozney.com/blogs/recipes/sourdough-pizza-recipe', style:'Neo-Neapolitan', difficulty:3, totalTime:'12–16 hours', hydration:'65%', ovenTemp:'752°F', bakeTime:'60–90 sec', ferment:'Starter peak + bulk', yield:'Approx 4 balls', differentiator:'Natural leavening. Rubaud method. Medium flame.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Type 00 flour',amount:'500g'},{name:'Water',amount:'325g'},{name:'Active sourdough starter (100%)',amount:'100g'},{name:'Fine sea salt',amount:'13g'}],
+    steps:['Feed starter 1:1:1. Wait until it peaks.','Autolyse: mix flour and water briefly. Wait for starter to peak.','Spread peaked starter over dough. Incorporate by Rubaud method 10 min.','Add salt. Bulk ferment with folds every 30–45 min for 2–3 hours.','Divide and ball. Cold retard. Pull 2h before baking.','Open gently. Bake at 400°C medium flame 60–90 sec.'],
+    notes:'Autolyse before adding starter improves extensibility. Bake at medium flame only.' },
+
+  { id:'gozney-thin-crispy', cookbookHidden:true, title:'Thin & Crispy Sourdough', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/thin-crispy-pizza-recipe', style:'NY / London hybrid', difficulty:3, totalTime:'48 hours', hydration:'62%', ovenTemp:'660°F, flame low', bakeTime:'~5 min', ferment:'48h cold', yield:'4–5 balls', differentiator:'Olive oil dough. Rolling pin intentional. Ultra-thin.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Strong white bread flour',amount:'250g'},{name:'Type 00 pizza flour',amount:'250g'},{name:'Water',amount:'310g'},{name:'Active sourdough starter',amount:'70–80g'},{name:'Fine sea salt',amount:'13g'},{name:'Olive oil',amount:'40g'}],
+    steps:['Combine water and starter in mixer. Add flours gradually, then salt, then oil slowly.','Mix until smooth windowpane. Bulk ferment 4–6h with folds. Cold retard 48h.','Pull from fridge 3h before use.','Toss in 50/50 flour/semolina. Open by hand, finish with rolling pin.','Launch at 660°F flame on lowest. Bake ~5 min, turning regularly.'],
+    notes:'48h ferment + olive oil + lower temp = ultra-thin crispy but not brittle. Rolling pin is intentional.' },
+
+  { id:'gozney-sicilian', cookbookHidden:true, title:'Sicilian Dough — Luis Perez', source:'Gozney · Luis Perez', sourceUrl:'https://us.gozney.com/blogs/recipes/sicilian-pizza-dough-recipe', style:'Sicilian', difficulty:3, totalTime:'36–48 hours', hydration:'78%', ovenTemp:'600°F', bakeTime:'8 min total', ferment:'24h cold + RT proof', yield:'1 pan pizza', differentiator:'Par-bake technique. Poolish base. Dome-adapted.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian']},
+    ingredients:[{name:'Bread flour',amount:'600g'},{name:'Water',amount:'650g total'},{name:'Active dry yeast',amount:'2g'},{name:'Poolish',amount:'200g'},{name:'Fine sea salt',amount:'18g'},{name:'Olive oil',amount:'20g'},{name:'Sliced mozzarella',amount:'200g'},{name:'Tomato sauce',amount:'150g'}],
+    steps:['Mixer: flour + yeast, add water gradually, add poolish, add salt, oil, final water.','Rest 5 min. Refrigerate 24h.','Transfer to oiled pan, dimple to spread. Proof until doubled.','Par-bake: 600°F flame off door on, 2 min each side. Remove.','Top with mozzarella + sauce. Return 2 min per side. Flame on briefly to color top.'],
+    notes:'Par-bake technique is key. Door on simulates a lower-temp deck environment.' },
+
+  { id:'gozney-gluten-free', cookbookHidden:true, title:'Gluten-Free Dough', source:'Gozney · Adam Atkins', sourceUrl:'https://us.gozney.com/blogs/recipes/gluten-free-pizza-recipe', style:'Neapolitan-style', difficulty:1, totalTime:'2–4 hours', hydration:'~70%', ovenTemp:'750°F', bakeTime:'~90 sec', ferment:'RT 2–4h or fridge 4 days', yield:'3–4 × 280g', differentiator:'No gluten development. Hockey puck shaping.',
+    tags:{mealType:['main'],ingredient:['bread-dough'],dietary:['vegetarian','gluten-free','dairy-free']},
+    ingredients:[{name:'Gluten-free flour',amount:'500g'},{name:'Water',amount:'350g'},{name:'Active dry yeast',amount:'4g'},{name:'Fine sea salt',amount:'10g'},{name:'Olive oil',amount:'15g'}],
+    steps:['Dissolve yeast in water. Add flour, salt, oil. Mix to form dough.','Divide into 280g balls. Press into hockey puck shape.','Wrap in oiled cling film. Proof RT 2–4h or fridge up to 4 days.','Bring fully to room temp before opening. Bake at medium flame ~90 sec.'],
+    notes:'GF dough won\'t stretch like regular dough. Hockey puck shape helps control spreading.' },
+
+// ── BERTINET BAKING (existing) ──
+  { id:'bertinet-baguette', title:'French Baguettes', source:'Gozney · Richard Bertinet', sourceUrl:'https://eu.gozney.com/blogs/recipes/french-baguettes-recipe', style:'Bread', difficulty:3, totalTime:'3–4 hours', hydration:'~68%', ovenTemp:'464°F', bakeTime:'12–15 min', ferment:'Overnight + 45–60 min proof', yield:'3–4 baguettes', differentiator:'Steam-injected. Bertinet technique. Deep golden crust.',
+    tags:{mealType:['baking'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Strong white bread flour',amount:'500g'},{name:'Water',amount:'340g'},{name:'Active dry yeast',amount:'3.5g'},{name:'Fine sea salt',amount:'10g'}],
+    steps:['Dissolve yeast in water, bloom 5 min. Add to flour, mix slow 4 min adding salt halfway.','Increase to medium, mix 6–8 min until smooth windowpane.','Divide into 4 pieces. Pre-shape rounds, rest 10 min.','Shape: flatten, fold to center, roll into long log. Lay on couche, proof 45–60 min.','Score 3 diagonal cuts. Add water to steam injector. Bake 240°C 12–15 min.'],
+    notes:'Steam is critical in the first phase. Don\'t open the door early or crust sets before the bloom.' },
+
+  { id:'bertinet-ciabatta', title:'Ciabatta', source:'Gozney · Richard Bertinet', sourceUrl:'https://www.gozney.com/blogs/recipes/ciabatta-bread', style:'Bread', difficulty:3, totalTime:'5–6 hours', hydration:'~80%', ovenTemp:'~450°F', bakeTime:'20–25 min', ferment:'Sponge overnight + 2–3h bulk', yield:'3–4 loaves', differentiator:'Overnight sponge. Steam-injected. Open crumb.',
+    tags:{mealType:['baking'],ingredient:['bread-dough'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Ciabatta flour (or 50/50 00 + strong white)',amount:'350g'},{name:'Water (sponge)',amount:'175g'},{name:'Active dry yeast (sponge)',amount:'0.75g'},{name:'Strong white bread flour (final)',amount:'150g'},{name:'Water (final)',amount:'150g'},{name:'Fine sea salt',amount:'10g'}],
+    steps:['Sponge night before: yeast + water + flour, rough mass, ferment overnight.','Final dough: combine sponge, flour, water, salt. Mix slow 5 min, medium 5 min.','Bulk ferment 2–3h with stretch and folds every 45 min.','Flour surface generously with semolina. Turn out, divide into 4 — do not degas.','Stretch onto peel. Slide onto hot stone, add 50ml water to steam injector. Door on 5 min.','After 10 min turn, 5 more, turn again. Cool on wire rack.'],
+    notes:'The overnight sponge is what makes ciabatta taste like ciabatta. High hydration means the dough will seem wrong — that\'s correct.' },
+
+  { id:'bertinet-cinnamon-buns', title:'Cinnamon Buns', source:'Gozney · Richard Bertinet', sourceUrl:'https://www.gozney.com/blogs/recipes/cinnamon-buns-recipe', style:'Brioche', difficulty:2, totalTime:'3 hours', hydration:'Enriched', ovenTemp:'375°F', bakeTime:'15–20 min', ferment:'45 min bulk + 30 min after shaping', yield:'9–12 buns', differentiator:'Dental floss cut. Door-on Dome bake.',
+    tags:{mealType:['baking','breakfast','dessert'],ingredient:['bread-dough','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong white bread flour',amount:'400g'},{name:'Whole milk (warm)',amount:'120ml'},{name:'Eggs',amount:'2 large'},{name:'Unsalted butter (softened)',amount:'100g'},{name:'Caster sugar',amount:'50g'},{name:'Active dry yeast',amount:'5g'},{name:'Fine salt',amount:'8g'},{name:'Butter softened (filling)',amount:'80g'},{name:'Light brown sugar (filling)',amount:'80g'},{name:'Ground cinnamon (filling)',amount:'2 tbsp'}],
+    steps:['Combine milk, eggs, flour, yeast, sugar, salt, butter in mixer. Mix slow 4 min, medium 10–12 min.','Rest 45 min until doubled.','Roll to A3 rectangle. Spread filling. Roll tightly, slice into 9–12 rounds.','Place cut-side up in buttered tray. Prove 30 min.','Bake 190°C no flame door on 15–20 min until golden.'],
+    notes:'Dental floss cuts cleaner than a knife. Watch closely after 12 min — residual dome heat can finish them fast.' },
+
+  { id:'bertinet-apple-brioche', title:'Caramelized Apple Brioche', source:'Gozney · Richard Bertinet', sourceUrl:'https://us.gozney.com/blogs/recipes/caramelized-apple-brioche', style:'Brioche', difficulty:3, totalTime:'4–5 hours', hydration:'Enriched', ovenTemp:'392°F', bakeTime:'~45 min', ferment:'1h bulk + 1h+ pan proof', yield:'1 × 21–22cm cake', differentiator:'Calvados flambé in the Dome. Coiled presentation.',
+    tags:{mealType:['baking','dessert','breakfast'],ingredient:['bread-dough','eggs-dairy','fruit'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong white bread flour',amount:'400g'},{name:'Whole milk (warm)',amount:'100ml'},{name:'Eggs',amount:'4 large'},{name:'Unsalted butter (softened)',amount:'200g'},{name:'Caster sugar',amount:'40g'},{name:'Active dry yeast',amount:'5g'},{name:'Fine salt',amount:'8g'},{name:'Apples (filling)',amount:'4 large'},{name:'Butter (caramel)',amount:'50g'},{name:'Caster sugar (caramel)',amount:'80g'},{name:'Calvados',amount:'Good splash'},{name:'Apple (mandolin sliced, top)',amount:'1–2'},{name:'Egg (glaze)',amount:'1'}],
+    steps:['Dough: milk + eggs + flour + yeast on one side, sugar + salt other side, butter on top. Mix slow 4 min, medium 12–15 min.','Rest 1 hour until just under doubled.','Caramelize: hot cast iron pan in Dome. Butter until brown, add apple and sugar, cook until coloured. Add calvados, return to Dome briefly.','Press dough to A3, spread apple, roll into log. Coil into buttered 21cm tin. Prove 1 hour.','Egg wash, top with mandolin apple. Bake 200°C no flame door on ~45 min.'],
+    notes:'Check early — Dome holds residual heat. Done when skewer comes out clean.' },
+
+  { id:'bertinet-brie-brioche', title:'Brie in Brioche', source:'Gozney · Richard Bertinet', sourceUrl:'https://us.gozney.com/blogs/recipes/brie-in-brioche-recipe', style:'Brioche', difficulty:3, totalTime:'4–5 hours', hydration:'Enriched', ovenTemp:'Fully saturated, no flame', bakeTime:'~40 min', ferment:'45 min bulk + proof to size', yield:'1 large showpiece', differentiator:'Whole brie baked inside. No-flame method. Serve immediately.',
+    tags:{mealType:['baking','appetizer'],ingredient:['bread-dough','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong white bread flour',amount:'400g'},{name:'Whole milk',amount:'80ml'},{name:'Eggs',amount:'4 large'},{name:'Unsalted butter (softened)',amount:'200g'},{name:'Caster sugar',amount:'40g'},{name:'Active dry yeast',amount:'5g'},{name:'Fine salt',amount:'8g'},{name:'Whole Brie (750g–1kg)',amount:'1 wheel'},{name:'Egg (glaze)',amount:'1'}],
+    steps:['Brioche dough: milk + eggs + flour + yeast + sugar + salt + butter. Mix slow 4 min, medium 12–15 min.','Rest 45 min. Divide dough in two.','Roll larger piece into a circle big enough to wrap the brie. Place brie in center, bring dough up and pleat to seal. Roll lid and press to seal.','Parchment-lined tray. Egg wash. Prove 45–60 min until puffy. Egg wash again. Score top.','Bake fully saturated Dome NO flame door on ~40 min. Serve immediately while brie is molten.'],
+    notes:'No-flame, fully saturated method is essential. Serve within minutes of coming out.' },
+
+  { id:'bertinet-far-breton', title:'Far Breton', source:'Gozney · Richard Bertinet', sourceUrl:'https://us.gozney.com/blogs/recipes/far-breton', style:'Custard Cake', difficulty:1, totalTime:'1.5 hours', hydration:'N/A', ovenTemp:'480°F', bakeTime:'35–40 min', ferment:'None', yield:'1 × 20cm dish', differentiator:'No yeast. Simple custard bake in the Dome.',
+    tags:{mealType:['dessert'],ingredient:['eggs-dairy','fruit'],dietary:['vegetarian']},
+    ingredients:[{name:'Prunes (pitted)',amount:'200g'},{name:'Dark rum',amount:'50ml'},{name:'Eggs',amount:'4 large'},{name:'Caster sugar',amount:'100g'},{name:'Plain flour',amount:'100g'},{name:'Whole milk',amount:'500ml'},{name:'Pinch of salt',amount:''},{name:'Butter (greasing)',amount:'As needed'}],
+    steps:['Soak prunes in rum a few hours or overnight.','Heat Dome to 250°C full flame. Grease deep 20cm dish with butter.','Whisk eggs and sugar. Add flour, salt, gradually whisk in all milk until smooth.','Drain prunes, arrange in dish. Pour batter over.','Kill flame or reduce to very low. Dome door on. Bake 35–40 min.','Serve warm or room temp, dust with icing sugar.'],
+    notes:'Full flame to heat the base, then door-on for the bake. Caramelized top is the signature — don\'t pull early.' },
+
+// ── NEW BAKING ──
+  { id:'bertinet-pesto-swirls', title:'Pesto Swirl Buns', source:'Gozney · Richard Bertinet', sourceUrl:'https://us.gozney.com/blogs/recipes/pesto-swirls', style:'Bread', difficulty:2, totalTime:'3–4 hours', hydration:'~65%', ovenTemp:'400°F', bakeTime:'15–20 min', ferment:'1–3h or overnight', yield:'8–10 buns', differentiator:'Confit garlic, roasted tomatoes, fresh pesto inside olive oil dough.',
+    tags:{mealType:['baking','appetizer'],ingredient:['bread-dough','vegetables'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong bread flour',amount:'300g'},{name:'Semolina',amount:'50g'},{name:'Water',amount:'220g'},{name:'Olive oil',amount:'30g'},{name:'Active dry yeast',amount:'3g'},{name:'Salt',amount:'8g'},{name:'Cherry tomatoes',amount:'250g'},{name:'Garlic cloves',amount:'1 bulb'},{name:'Fresh basil',amount:'3–4 bunches'},{name:'Pine nuts',amount:'100g'},{name:'Parmesan',amount:'100g'}],
+    steps:['Mix flour and semolina, rub in yeast. Add salt, olive oil, water. Work until smooth. Rest 1–3h or overnight in fridge.','Make pesto: blitz pine nuts, garlic, parmesan, basil, lemon juice, olive oil. Season.','Roast tomatoes and confit garlic in Dome.','Turn dough onto semolina-floured surface. Press to rectangle. Spread pesto, add tomatoes and garlic.','Roll up, slice into rounds. Prove on tray 30 min.','Bake at 400°F 15–20 min until golden.'],
+    notes:'Olive oil dough is looser than enriched brioche — handle gently when rolling.' },
+
+  { id:'bertinet-festive-flatbread', title:'Festive Flatbread', source:'Gozney · Richard Bertinet', sourceUrl:'https://us.gozney.com/blogs/recipes/festive-flatbread', style:'Flatbread / Pizza', difficulty:1, totalTime:'2–5 hours', hydration:'~65%', ovenTemp:'780°F', bakeTime:'~5 min', ferment:'1–4h RT or overnight', yield:'4–6 flatbreads', differentiator:'Apple, crème fraîche, cinnamon. Sweet or savory with black pudding.',
+    tags:{mealType:['main','baking'],ingredient:['bread-dough','fruit'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong bread flour',amount:'500g'},{name:'Water',amount:'325g'},{name:'Active dry yeast',amount:'3g'},{name:'Salt',amount:'10g'},{name:'Crème fraîche',amount:'200g'},{name:'Demerara sugar',amount:'3 tbsp'},{name:'Eating apples (sliced thin)',amount:'3–4'},{name:'Butter',amount:'30g'},{name:'Cinnamon',amount:'1 tsp'}],
+    steps:['Dough: water + flour + yeast in mixer, slow 4–5 min, medium 4–5 min. Add salt, mix until dough comes away cleanly.','Divide into 200g balls. Rest on tray, covered, 1–4h RT or overnight in fridge.','Heat Dome to 415°C/780°F medium flame.','Press ball to oval on semolina-dusted surface. Place on floured peel. Spread crème fraîche, scatter sugar, top with apple slices, dot butter, sprinkle cinnamon.','Bake ~5 min turning often until dark golden. Slice and serve.'],
+    notes:'Can go savory: swap sweet toppings for crumbled black pudding and omit the cinnamon and sugar.' },
+
+  { id:'gozney-fougasse', title:'Fougasse — Rosemary, Onion & Pecorino', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/rosemary-red-onion-pecorino-fougasse-recipe', style:'Bread', difficulty:1, totalTime:'1 hour', hydration:'~60%', ovenTemp:'660°F', bakeTime:'3–5 min', ferment:'Minimal', yield:'2–3 fougasse', differentiator:'80% crust. Super quick. Rustic and impressive.',
+    tags:{mealType:['baking','appetizer','side'],ingredient:['bread-dough','vegetables'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong white bread flour',amount:'250g'},{name:'Salt',amount:'10g'},{name:'Warm water',amount:'150g'},{name:'Olive oil',amount:'10ml'},{name:'Active dry yeast',amount:'3g'},{name:'Rosemary (chopped)',amount:'0.5 tbsp'},{name:'Pecorino',amount:'15g'},{name:'Red onion marmalade',amount:'0.5 tbsp'}],
+    steps:['Mix oil + water + yeast. Combine salt + flour separately. Add liquid to dry gradually, mix to rough dough.','Knead 4 min. Mix in rosemary, onion marmalade, pecorino until combined.','Divide, shape into leaf/branch forms, cut slashes.','Launch into Dome at 350°C and bake 3–5 min until golden and hollow-sounding.'],
+    notes:'Fougasse is 80% crust — the high Dome temp gives incredible texture fast.' },
+
+  { id:'fitzick-onion-focaccia', title:'Onion Focaccia', source:'Gozney · Mike Fitzick', sourceUrl:'https://us.gozney.com/blogs/recipes/onion-focaccia', style:'Focaccia', difficulty:2, totalTime:'4–5 hours', hydration:'~75%', ovenTemp:'760°F', bakeTime:'12–15 min total', ferment:'3h pan proof', yield:'1 focaccia', differentiator:'Caramelized onions. Dome door-on bake. Flame finish.',
+    tags:{mealType:['baking','side','appetizer'],ingredient:['bread-dough','vegetables'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Pizza dough ball',amount:'~400g'},{name:'Olive oil',amount:'generous'},{name:'Red onions (sliced)',amount:'3–4 large'},{name:'Salt',amount:'to taste'},{name:'Black pepper',amount:'to taste'}],
+    steps:['Press dough ball to edges of focaccia pan. Rest 3 hours.','Cover in olive oil, dimple with fingers.','Bake at 760°F flame off door on 5 min until golden. Remove.','Meanwhile caramelize onions: tray + oil + salt + pepper in Dome 20–30 min, turning occasionally.','Spread onions evenly over focaccia base. Return to Dome flame off door on 5 min.','Remove door, flame on briefly to crisp and colour top. Finish with olive oil and sea salt.'],
+    notes:'Simple pleasures at their best. Let the onions fully caramelize — don\'t rush them.' },
+
+  { id:'bertinet-pissaladiere', title:'Pissaladière', source:'Gozney · Richard Bertinet', sourceUrl:'https://us.gozney.com/blogs/recipes/pissaladiere', style:'Flatbread', difficulty:2, totalTime:'1 hour', hydration:'N/A', ovenTemp:'570°F', bakeTime:'15–20 min', ferment:'None (uses premade dough)', yield:'1 small flatbread', differentiator:'Southern French classic. Caramelized onions, anchovy, olives, Gruyère.',
+    tags:{mealType:['main','baking','appetizer'],ingredient:['bread-dough','seafood','vegetables'],dietary:['pescatarian']},
+    ingredients:[{name:'Pizza, focaccia or ciabatta dough',amount:'165g'},{name:'Olive oil',amount:'generous drizzle'},{name:'Unsalted butter',amount:'80g'},{name:'Onions (thinly sliced)',amount:'4'},{name:'Herbes de Provence',amount:'2 tsp'},{name:'Salt & pepper',amount:'to taste'},{name:'Semolina',amount:'sprinkle'},{name:'Anchovies',amount:'8'},{name:'Gruyère (grated)',amount:'30g'},{name:'Niçoise olives',amount:'10'}],
+    steps:['Heat Dome to 300°C/570°F. Heat cast iron skillet. Add oil, butter, melt.','Add onions, remaining butter, herbes de Provence, salt, pepper. Cook slowly 20–30 min until soft and golden, stirring occasionally.','Cool onions 20 min.','Sprinkle peel with semolina. Stretch dough to flatbread shape. Top with cooled onions, anchovies, Gruyère, olives.','Bake 570°F 15–20 min until golden and crispy.'],
+    notes:'The onion caramelization is everything here — don\'t rush it. The sweetness balances the salty anchovies.' },
+
+  { id:'candice-camembert', title:'Camembert Tear & Share', source:'Gozney · Candice Brown', sourceUrl:'https://us.gozney.com/blogs/recipes/camembert-tear-and-share', style:'Enriched Bread', difficulty:2, totalTime:'2–3 hours', hydration:'Enriched', ovenTemp:'~400°F', bakeTime:'10–15 min', ferment:'45 min–1h proof', yield:'1 sharing loaf', differentiator:'Buns surround an oozing baked Camembert. Golden and shareable.',
+    tags:{mealType:['baking','appetizer'],ingredient:['bread-dough','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Strong white flour',amount:'250g'},{name:'Plain flour',amount:'250g'},{name:'Warm milk',amount:'200ml'},{name:'Caster sugar',amount:'1 tbsp'},{name:'Active dry yeast',amount:'5g'},{name:'Salt',amount:'1 tsp'},{name:'Cumin seeds',amount:'1 tsp'},{name:'Turmeric',amount:'pinch'},{name:'Egg (glaze)',amount:'1'},{name:'Camembert',amount:'1 whole'},{name:'Rosemary, garlic, olive oil',amount:'to finish'}],
+    steps:['Dissolve sugar in warm milk, add yeast, set aside 5 min. Combine flours, salt, cumin, turmeric in bowl.','Add milk-yeast mixture, mix to dough. Knead until smooth.','Divide into rolls. Arrange around a foil-wrapped Camembert in a cast iron pan.','Egg wash rolls. Score Camembert, push in rosemary and garlic, drizzle olive oil.','Bake 400°F 10–15 min until golden, turning for even colour. Cover loosely with foil once coloured.','Serve warm. Tear, dip, share.'],
+    notes:'Move quickly once out of the oven — the Camembert starts to set as it cools.' },
+
+  { id:'candice-apple-ginger-buns', title:'Apple & Ginger Buns', source:'Gozney · Candice Brown', sourceUrl:'https://us.gozney.com/blogs/recipes/apple-and-ginger-buns', style:'Enriched Bread', difficulty:2, totalTime:'3–4 hours', hydration:'Enriched', ovenTemp:'430°F → embers', bakeTime:'35–40 min', ferment:'1h proof', yield:'10 buns', differentiator:'Apple + ginger filling. Maple-ginger glaze. Dome ember bake.',
+    tags:{mealType:['baking','dessert','breakfast'],ingredient:['bread-dough','eggs-dairy','fruit'],dietary:['vegetarian']},
+    ingredients:[{name:'Plain flour',amount:'500g'},{name:'Caster sugar',amount:'75g'},{name:'Salt',amount:'1 tsp'},{name:'Active dry yeast',amount:'5g'},{name:'Warm milk',amount:'200ml'},{name:'Egg',amount:'1'},{name:'Butter (very soft)',amount:'100g'},{name:'Lemon zest',amount:'1 lemon'},{name:'Butter (filling)',amount:'100g'},{name:'Brown sugar (filling)',amount:'100g'},{name:'Ground ginger (filling)',amount:'2 tsp'},{name:'Mixed spice (filling)',amount:'1 tsp'},{name:'Apple (grated, filling)',amount:'2'},{name:'Maple syrup (glaze)',amount:'3 tbsp'},{name:'Fresh ginger (glaze)',amount:'1 tsp grated'}],
+    steps:['Heat milk in Dome until warm. Mix flour, sugar, salt in stand mixer. Add yeast one side, salt other.','Slowly add milk + egg, add more milk if dry. Add lemon zest. Add soft butter a lump at a time.','Once dough forms, rest covered until doubled ~1h.','Beat butter, brown sugar, ginger, mixed spice until pale. Spread over rolled-out dough, grate over apple. Roll up, cut into 10.','Arrange in lined round skillet, prove until doubled.','Egg glaze. Set skillet on trivet in Dome (embers, door on). Bake 20 min, turn, 15–20 min more until golden.','Drizzle with maple-ginger glaze. Sprinkle crumble if desired.'],
+    notes:'Trivet prevents the base burning. Reduce to embers before baking — you need residual heat not active flame.' },
+
+  { id:'candice-apple-pie', title:'Skillet Apple Pie', source:'Gozney · Candice Brown', sourceUrl:'https://us.gozney.com/blogs/recipes/skillet-pan-apple-pie', style:'Pastry', difficulty:2, totalTime:'1.5 hours', hydration:'N/A', ovenTemp:'400°F', bakeTime:'25–30 min', ferment:'None', yield:'1 skillet pie', differentiator:'Buttery pastry crust. Spiced apples. Caramel sauce. Dome baked.',
+    tags:{mealType:['dessert'],ingredient:['fruit','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Shortcrust pastry',amount:'500g'},{name:'Eating apples (sliced)',amount:'6 large'},{name:'Caster sugar',amount:'100g'},{name:'Butter',amount:'50g'},{name:'Cinnamon',amount:'2 tsp'},{name:'Mixed spice',amount:'1 tsp'},{name:'Egg (glaze)',amount:'1'},{name:'Caramel sauce',amount:'to serve'}],
+    steps:['Line skillet with pastry, leaving overhang for lid.','Mix apples with sugar, cinnamon, mixed spice. Fill the pastry case.','Roll out lid, place over filling, crimp edges. Egg wash. Score vents.','Bake at 400°F 25–30 min until golden and filling is bubbling.','Serve hot with caramel sauce and ice cream.'],
+    notes:'Cast iron skillet gives an incredibly crispy, evenly browned base. Reduce flame once top is golden.' },
+
+  { id:'candice-apple-galette', title:'Apple Galette — Pecan & Caramel', source:'Gozney · Candice Brown', sourceUrl:'https://us.gozney.com/blogs/recipes/apple-galette-with-pecan-caramel', style:'Pastry', difficulty:1, totalTime:'30 min', hydration:'N/A', ovenTemp:'482–572°F', bakeTime:'10–15 min', ferment:'None', yield:'1 galette', differentiator:'5-ingredient. Pecan, rum, cinnamon. Instant Dome dessert.',
+    tags:{mealType:['dessert'],ingredient:['fruit','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Ready-rolled puff pastry',amount:'1 sheet'},{name:'Eating apples (sliced)',amount:'3–4'},{name:'Pecans (ground)',amount:'50g'},{name:'Cinnamon',amount:'1 tsp'},{name:'Rum',amount:'1 tbsp'},{name:'Caramel sauce',amount:'to drizzle'}],
+    steps:['Mix sliced apples with ground pecans, cinnamon, rum.','Flour work surface, unroll pastry, roll slightly thinner.','Tip apple mixture onto middle, spread leaving 2" border. Apples should not be piled too high.','Fold edges over loosely. Drizzle caramel sauce.','Bake at 250–300°C in Dome keeping to side and open front. Turn every couple of minutes until base is crisp and apples bubbling.','Serve hot with ice cream or vanilla custard.'],
+    notes:'The Dome\'s residual heat + direct stone contact = perfectly crisp galette base in minutes.' },
+
+  { id:'candice-brownies', title:'Peanut Butter Brownies', source:'Gozney · Candice Brown', sourceUrl:'https://us.gozney.com/blogs/recipes/peanut-butter-brownies-recipe', style:'Bakes', difficulty:1, totalTime:'30 min', hydration:'N/A', ovenTemp:'527°F', bakeTime:'4–7 min', ferment:'None', yield:'1 tray or skillet', differentiator:'4–7 min in the Dome. Peanut butter swirl. Incredibly fudgy.',
+    tags:{mealType:['dessert'],ingredient:['eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Dark chocolate',amount:'200g'},{name:'Peanut butter',amount:'250g total'},{name:'Caster sugar',amount:'200g'},{name:'Butter',amount:'150g'},{name:'Eggs',amount:'3'},{name:'Plain flour',amount:'100g'},{name:'Peanuts (chopped)',amount:'50g'}],
+    steps:['Melt 200g peanut butter, chocolate, sugar, butter in saucepan over low heat until nearly dissolved. Cool slightly.','Add eggs one at a time, mixing well. Sift in flour and stir.','Pour into prepared tin. Heat remaining 50g peanut butter until runny, drizzle over. Swirl with knife.','Bake at 275°C/527°F for 4–6 min (large tray) or 6–7 min (small skillet). Cover with foil when top browns.','Drizzle with melted chocolate, sprinkle chopped peanuts. Serve.'],
+    notes:'They set as they cool. Resist the urge to overbake — they should still look slightly underdone when you pull them.' },
+
+// ── NYT RECIPES ──
+  { id:'saffitz-cinnamon-rolls', title:'Homemade Cinnamon Rolls', source:'NYT Cooking · Claire Saffitz', sourceUrl:'https://cooking.nytimes.com/recipes/1024652-homemade-cinnamon-rolls', style:'Enriched Bread', difficulty:3, totalTime:'4–6 hours + overnight', hydration:'Enriched', ovenTemp:'375°F', bakeTime:'25–30 min', ferment:'4h bulk + overnight cold proof', yield:'12 rolls', differentiator:'Tangzhong method. Overnight cold proof. Cream cheese frosting.',
+    tags:{mealType:['baking','breakfast','dessert'],ingredient:['bread-dough','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Bread flour',amount:'480g'},{name:'Whole milk',amount:'240ml'},{name:'Eggs',amount:'2 large'},{name:'Unsalted butter',amount:'115g softened'},{name:'Granulated sugar',amount:'50g'},{name:'Active dry yeast',amount:'7g'},{name:'Salt',amount:'9g'},{name:'Brown sugar (filling)',amount:'200g'},{name:'Cinnamon (filling)',amount:'2 tbsp'},{name:'Butter (filling)',amount:'85g softened'},{name:'Cream cheese (frosting)',amount:'115g'},{name:'Powdered sugar (frosting)',amount:'120g'},{name:'Vanilla extract (frosting)',amount:'1 tsp'}],
+    steps:['Make the dough: combine milk, eggs, flour, sugar, yeast, salt, butter. Mix until smooth and elastic, about 10 min.','Cover and bulk ferment until doubled, about 4 hours at room temp, OR refrigerate overnight.','Mix filling: brown sugar, cinnamon, softened butter.','Roll dough to rectangle ~18×12". Spread filling. Roll tightly from long side, cut into 12.','Place in buttered 9×13" pan. Cover and proof until puffy, 1–2h (longer if cold).','Bake at 375°F 25–30 min until golden. Cool 10 min.','Make frosting: beat cream cheese, powdered sugar, vanilla until smooth. Spread over warm rolls.'],
+    notes:'The tangzhong (cooked flour paste) keeps rolls incredibly soft for days. Don\'t skip it.' },
+
+  { id:'saffitz-crullers', title:'Cinnamon Sugar Crullers', source:'NYT Cooking · Claire Saffitz', sourceUrl:'https://cooking.nytimes.com/recipes/777065654-cinnamon-sugar-crullers', style:'Pastry / Fried', difficulty:3, totalTime:'~1.5 hours', hydration:'N/A', ovenTemp:'350°F oil', bakeTime:'2–3 min per batch', ferment:'None (choux pastry)', yield:'~20 crullers', differentiator:'Choux pastry base. French-style. Fried and rolled in cinnamon sugar.',
+    tags:{mealType:['dessert','breakfast'],ingredient:['eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'Water',amount:'240ml'},{name:'Unsalted butter',amount:'115g'},{name:'Sugar',amount:'1 tbsp'},{name:'Salt',amount:'1 tsp'},{name:'All-purpose flour',amount:'150g'},{name:'Eggs',amount:'4 large'},{name:'Vegetable oil (frying)',amount:'for deep frying'},{name:'Sugar (coating)',amount:'150g'},{name:'Cinnamon (coating)',amount:'1 tbsp'}],
+    steps:['Make choux: combine water, butter, sugar, salt in saucepan. Bring to boil. Add flour all at once, stir vigorously until dough pulls away. Cool 5 min.','Beat in eggs one at a time until smooth, glossy, and pipeable.','Test consistency: dough should fall slowly from spoon in a V-shape.','Pipe rings onto parchment squares, 3 inches across. Refrigerate 30 min.','Heat oil to 350°F. Fry crullers 2–3 min per side until golden, puffed, and crispy.','Drain, roll immediately in cinnamon sugar.'],
+    notes:'Chilling the piped crullers before frying helps them hold their shape. Fry in small batches to maintain oil temp.' },
+
+  { id:'saffitz-challah', title:'Challah Bread', source:'NYT Cooking · Claire Saffitz', sourceUrl:'https://cooking.nytimes.com/recipes/1023460-challah-bread', style:'Enriched Bread', difficulty:3, totalTime:'4–6 hours + overnight', hydration:'Enriched', ovenTemp:'375°F', bakeTime:'35–45 min', ferment:'Overnight preferment + 2h bulk', yield:'1 large loaf', differentiator:'Overnight preferment. Braided. Deeply golden egg wash.',
+    tags:{mealType:['baking'],ingredient:['bread-dough','eggs-dairy'],dietary:['vegetarian','dairy-free']},
+    ingredients:[{name:'Bread flour',amount:'500g'},{name:'Water',amount:'240ml'},{name:'Eggs',amount:'3 large + 1 yolk for glaze'},{name:'Vegetable oil',amount:'80ml'},{name:'Sugar',amount:'50g'},{name:'Active dry yeast',amount:'7g'},{name:'Salt',amount:'10g'}],
+    steps:['Preferment: mix 100g flour + water + yeast. Rest at room temp until bubbly, then refrigerate overnight.','Final dough: combine preferment, remaining flour, eggs, oil, sugar, salt. Mix until smooth and supple, 8–10 min.','Bulk ferment 2h until doubled. Divide into 3 or 6 strands for braiding.','Braid tightly, transfer to parchment-lined sheet. Cover and proof 1h until puffed.','Egg wash generously (yolk + splash of water). Bake at 375°F 35–45 min, rotating halfway, until deep mahogany.','Cool fully before slicing.'],
+    notes:'The overnight preferment builds flavor and the braiding gets easier with practice. Don\'t rush the egg wash — apply two coats for that deep color.' },
+
+  { id:'saffitz-croissants', title:'Croissants', source:'NYT Cooking · Claire Saffitz', sourceUrl:'https://cooking.nytimes.com/recipes/1022053-croissants', style:'Laminated Pastry', difficulty:3, totalTime:'14 hours (across 2 days)', hydration:'Enriched', ovenTemp:'400°F', bakeTime:'20–25 min', ferment:'Overnight bulk + 2h proof', yield:'12 croissants', differentiator:'Full lamination method. 27 layers. Honeycomb interior.',
+    tags:{mealType:['baking','breakfast'],ingredient:['bread-dough','eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'All-purpose flour',amount:'480g'},{name:'Whole milk',amount:'240ml'},{name:'Sugar',amount:'50g'},{name:'Active dry yeast',amount:'7g'},{name:'Salt',amount:'10g'},{name:'Unsalted butter (dough)',amount:'30g'},{name:'Unsalted butter (block, cold)',amount:'280g'},{name:'Egg (glaze)',amount:'1'}],
+    steps:['Day 1 dough: mix flour, milk, sugar, yeast, salt, 30g butter until smooth. Refrigerate overnight.','Pound cold butter block to 7" square. Refrigerate until same firmness as dough.','Encase butter in dough. Three sets of book folds, refrigerating 30 min between each. Final rest overnight.','Roll to large rectangle, cut into triangles, roll into croissant shapes.','Proof at room temp 2h until jiggly and airy.','Egg wash. Bake at 400°F 20–25 min until deep amber.'],
+    notes:'Temperature control is everything — if butter gets warm and greasy, the layers merge. Work fast and keep everything cold.' },
+
+  { id:'arefi-earl-grey-cookies', title:'Chewy Earl Grey Sugar Cookies', source:'NYT Cooking · Yossy Arefi', sourceUrl:'https://cooking.nytimes.com/recipes/1022535-chewy-earl-grey-sugar-cookies', style:'Cookie', difficulty:1, totalTime:'45 min', hydration:'N/A', ovenTemp:'350°F', bakeTime:'11–14 min', ferment:'None', yield:'~20 cookies', differentiator:'Earl Grey steeped in butter. Chewy centers, crackled tops.',
+    tags:{mealType:['dessert'],ingredient:['eggs-dairy'],dietary:['vegetarian']},
+    ingredients:[{name:'All-purpose flour',amount:'210g'},{name:'Unsalted butter',amount:'170g'},{name:'Earl Grey tea leaves (finely ground)',amount:'1 tbsp'},{name:'Granulated sugar',amount:'250g'},{name:'Orange zest',amount:'1 orange'},{name:'Brown sugar',amount:'50g'},{name:'Egg',amount:'1 large'},{name:'Vanilla extract',amount:'2 tsp'},{name:'Baking powder',amount:'1 tsp'},{name:'Baking soda',amount:'0.5 tsp'},{name:'Salt (Diamond Crystal)',amount:'0.5 tsp'}],
+    steps:['Heat oven to 350°F. Line baking sheets with parchment.','Brown butter in saucepan over medium. Add tea leaves, steep off heat 3 min. Cool slightly.','Beat browned butter with sugars and orange zest until combined. Add egg and vanilla, beat 30 sec.','Add flour, baking powder, baking soda, salt — mix just until combined.','Scoop 2-tbsp balls, roll in extra granulated sugar. Place on baking sheets.','Bake 11–14 min until light golden and crackled on top. Cool on pan.'],
+    notes:'The browned butter + Earl Grey infusion is what makes these remarkable. They keep well in airtight container 3 days.' },
+
+  { id:'saffitz-potato-cake', title:'Garlicky Mashed Potato Cake', source:'NYT Cooking · Claire Saffitz', sourceUrl:'https://cooking.nytimes.com/recipes/1023638-garlicky-mashed-potato-cake', style:'Side Dish', difficulty:2, totalTime:'2 hours', hydration:'N/A', ovenTemp:'350°F → 450°F', bakeTime:'50–60 min', ferment:'None', yield:'Serves 6', differentiator:'Cast iron skillet. Crispy exterior, creamy interior. Gruyère-topped.',
+    tags:{mealType:['side','main'],ingredient:['vegetables','eggs-dairy'],dietary:['vegetarian','gluten-free']},
+    ingredients:[{name:'Russet potatoes (scrubbed)',amount:'6 medium'},{name:'Garlic cloves (smashed)',amount:'6'},{name:'Unsalted butter',amount:'6 tbsp'},{name:'Kosher salt',amount:'to taste'},{name:'Black pepper',amount:'to taste'},{name:'Gruyère (grated)',amount:'optional topping'}],
+    steps:['Scrape potatoes and cut into wedges. Add to cast iron skillet, smashed garlic, olive oil, season.','Cover with foil. Roast at 350°F about 90 min until very tender.','Lower oven to 350°F — remove foil. Add butter to skillet.','Mash potatoes in skillet, incorporating butter and garlic. Press into even layer.','Increase to 450°F. Cook uncovered 30–40 min until golden and crispy on sides.','Top with Gruyère if using. Return briefly to melt. Serve directly from skillet.'],
+    notes:'Can be made ahead and reheated at high heat to re-crisp. The crispy skillet edges are the best part.' },
+
+// ── CHICKEN ──
+  { id:'gozney-roast-chicken', title:'Roast Chicken', source:'Gozney · Brad Leone', sourceUrl:'https://us.gozney.com/blogs/recipes/roast-chicken', style:'Outdoor', difficulty:2, totalTime:'2 hours', hydration:'N/A', ovenTemp:'Low (covered) → finish uncovered', bakeTime:'~80 min covered', ferment:'None', yield:'Serves 4', differentiator:'Sumac spiced. Confit garlic. Cast iron skillet. Served with mashed potatoes.',
+    tags:{mealType:['main'],ingredient:['chicken'],dietary:['gluten-free']},
+    ingredients:[{name:'Whole chicken',amount:'1 (4–5 lb)'},{name:'Potatoes',amount:'1 lb, wedges'},{name:'Garlic head',amount:'1'},{name:'Olive oil',amount:'to coat'},{name:'Garlic salt',amount:'1 tsp'},{name:'Onion powder',amount:'1 tsp'},{name:'Sumac',amount:'1 tsp'},{name:'Thyme',amount:'few sprigs'},{name:'Lemon',amount:'1'},{name:'Butter (gravy)',amount:'2 tbsp'},{name:'Flour (gravy)',amount:'2 tbsp'},{name:'Chicken stock',amount:'300ml'}],
+    steps:['Toss potato wedges and thyme in cast iron skillet with olive oil and salt. Add lemon.','Pat chicken dry. Rub with oil. Mix garlic salt, onion powder, sumac, sprinkle over chicken.','Tuck wings under, nestle chicken in center of skillet. Add foil-wrapped garlic.','Cover entire skillet with foil. Cook on low, rotating occasionally, ~80 min until 165°F internal.','Rest chicken. Make gravy: melt butter, stir in flour 2 min, whisk in strained stock.','Mash potatoes with butter and squeezed confit garlic. Carve and serve.'],
+    notes:'The foil cover traps steam and keeps the chicken incredibly juicy while the potatoes roast underneath.' },
+
+  { id:'gozney-chicken-radicchio', title:'Roast Chicken with Radicchio', source:'Gozney · Dalad', sourceUrl:'https://us.gozney.com/blogs/recipes/roast-chicken-with-radicchio', style:'Outdoor', difficulty:2, totalTime:'40–60 min', hydration:'N/A', ovenTemp:'High → low (door on)', bakeTime:'30–45 min', ferment:'None', yield:'Serves 2–3', differentiator:'Thai-inspired dressing. Charred radicchio. Crispy shallots finish.',
+    tags:{mealType:['main'],ingredient:['chicken'],dietary:['gluten-free','dairy-free']},
+    ingredients:[{name:'Whole chicken or spatchcocked chicken',amount:'1'},{name:'Radicchio',amount:'1 head, quartered'},{name:'Olive oil',amount:'generous'},{name:'Salt',amount:'to taste'},{name:'Chilli jam',amount:'2 tbsp'},{name:'Palm sugar',amount:'1 tbsp'},{name:'Fish sauce',amount:'1 tbsp'},{name:'Lime juice',amount:'2 tbsp'},{name:'Crispy shallots',amount:'to garnish'},{name:'Fresh mint',amount:'to garnish'}],
+    steps:['Place chicken in cast iron pan. Roast at high temp until skin develops good colour.','Turn off flame, close door, leave for 20–30 min. Check internal temp (73°C/165°F).','Return for 10–15 min if needed.','Radicchio: quarters in cast iron skillet with olive oil and salt, roast 10–15 min until lightly charred.','Dressing: mix chilli jam, salt, palm sugar, fish sauce, lime juice.','Serve chicken on platter with radicchio, drizzle dressing, finish with crispy shallots and mint.'],
+    notes:'The Thai-style dressing cuts through the richness of the chicken perfectly.' },
+
+  { id:'gozney-achiote-chicken', title:'Wood-Fired Achiote Chicken', source:'Gozney · Ottolenghi Test Kitchen', sourceUrl:'https://us.gozney.com/blogs/recipes/wood-fired-achiote-chicken-recipe', style:'Outdoor', difficulty:2, totalTime:'1.5 hours + marinate', hydration:'N/A', ovenTemp:'High → covered finish', bakeTime:'35–40 min', ferment:'Marinate overnight recommended', yield:'Serves 4–6', differentiator:'Achiote paste. Guajillo chillies. Mango and citrus in the pan.',
+    tags:{mealType:['main'],ingredient:['chicken'],dietary:['gluten-free','dairy-free']},
+    ingredients:[{name:'Chicken pieces (bone-in)',amount:'6–8'},{name:'Achiote paste',amount:'60g'},{name:'Guajillo chillies (dried)',amount:'3'},{name:'Orange juice',amount:'120ml'},{name:'Lime juice',amount:'60ml'},{name:'Garlic cloves',amount:'4'},{name:'Allspice berries',amount:'4'},{name:'Cinnamon stick',amount:'1'},{name:'Onion (quartered)',amount:'1'},{name:'Mango (sliced)',amount:'1'},{name:'Allspice/guajillo/cinnamon (for pan)',amount:'reserved from marinade'}],
+    steps:['Make marinade: blend achiote paste, guajillo, orange juice, lime juice, garlic, allspice. Coat chicken, refrigerate overnight.','Preheat Dome to high. Place chicken skin-side up in roasting tray with onions, garlic, mango.','Roast until skin is crisp and lightly charred. Cover with foil, roast 10–15 min more.','Remove foil, roast final 5 min.','Rest 10 min. Discard allspice, guajillo, cinnamon. Arrange on platter with roasted veg. Squeeze over citrus halves.'],
+    notes:'Achiote gives an earthy, slightly bitter depth — don\'t substitute. The mango balances the smoky charred notes beautifully.' },
+
+  { id:'gozney-chicken-adobo', title:'Chicken Adobo', source:'Gozney · Sarap', sourceUrl:'https://us.gozney.com/blogs/recipes/chicken-adobo', style:'Outdoor', difficulty:1, totalTime:'1 hour + marinate', hydration:'N/A', ovenTemp:'200°C', bakeTime:'40 min', ferment:'Marinate 2h+', yield:'Serves 4', differentiator:'Filipino classic. Soy-vinegar braise in the Dome. Bold and tangy.',
+    tags:{mealType:['main'],ingredient:['chicken'],dietary:['gluten-free','dairy-free']},
+    ingredients:[{name:'Chicken pieces (bone-in)',amount:'8'},{name:'Soy sauce',amount:'120ml'},{name:'White cane vinegar',amount:'120ml'},{name:'Garlic cloves (crushed)',amount:'8'},{name:'Bay leaves',amount:'4'},{name:'Black peppercorns',amount:'1 tsp'},{name:'Water',amount:'120ml'},{name:'Vegetable oil',amount:'2 tbsp'},{name:'Chives (garnish)',amount:'chopped'}],
+    steps:['Marinate chicken in soy, vinegar, garlic, bay leaves, peppercorns 2h+.','Preheat Dome to 200°C. Heat roasting dish inside.','Remove chicken from marinade (keep marinade). Pat dry.','Add oil to hot dish, add chicken skin-down. Brown in Dome.','Turn chicken, add marinade + water. Cover with lid or foil.','Cook covered 30 min then uncovered 10 min. Add splash water if too dry.','Garnish with chives. Serve directly from dish.'],
+    notes:'Filipino adobo is about the balance of salty soy and sharp vinegar — taste the marinade and adjust to your preference.' },
+
+  { id:'gozney-blackened-chicken', title:'Blackened Chicken with Cucumber Yogurt', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/blackened-chicken-with-cucumber-yoghurt', style:'Outdoor', difficulty:1, totalTime:'20 min', hydration:'N/A', ovenTemp:'~950°F', bakeTime:'5 min', ferment:'None', yield:'Serves 2', differentiator:'New Orleans blackened technique. 5-min Dome cook. Cooling yogurt sauce.',
+    tags:{mealType:['main'],ingredient:['chicken'],dietary:['gluten-free']},
+    ingredients:[{name:'Chicken breasts',amount:'2'},{name:'Butter (softened)',amount:'30g'},{name:'Smoked paprika',amount:'3 tbsp'},{name:'Salt',amount:'1 tbsp'},{name:'Garlic powder',amount:'1 tbsp'},{name:'Onion powder',amount:'1 tbsp'},{name:'Black pepper',amount:'1 tsp'},{name:'Cayenne',amount:'1 tsp'},{name:'Herbes de Provence',amount:'2 tsp'},{name:'Yoghurt',amount:'150g'},{name:'Cucumber (seeds removed, diced)',amount:'0.5'},{name:'Mint (chopped)',amount:'1 tbsp'},{name:'Garlic (grated)',amount:'1 clove'}],
+    steps:['Flatten chicken breasts between cling film to even thickness.','Mix blackened seasoning spices. Coat chicken in butter then press firmly into spice mix.','Cook in Dome at ~500°C for 5 min, turning and rotating halfway.','Rest a few minutes.','Combine yoghurt, cucumber, mint, garlic. Season.','Serve chicken with cucumber yogurt.'],
+    notes:'The butter + blackening spice combo creates an incredible crust at high temp. The yogurt is essential to cool things down.' },
+
+  { id:'gozney-chicken-roti', title:'Chicken Roti Wrap', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/chicken-roti-wrap-recipe', style:'Outdoor', difficulty:1, totalTime:'45 min', hydration:'N/A', ovenTemp:'~750°F', bakeTime:'10–15 min', ferment:'Marinate 1h+', yield:'Serves 2', differentiator:'Quick weeknight Dome cook. Marinated thighs. Roti wraps.',
+    tags:{mealType:['main'],ingredient:['chicken'],dietary:['dairy-free']},
+    ingredients:[{name:'Chicken thighs (boneless)',amount:'4'},{name:'Curry powder',amount:'2 tsp'},{name:'Garlic (grated)',amount:'2 cloves'},{name:'Ginger (grated)',amount:'1 tsp'},{name:'Lime juice',amount:'1 lime'},{name:'Vegetable oil',amount:'2 tbsp'},{name:'Salt',amount:'to taste'},{name:'Roti or flatbreads',amount:'4'},{name:'Lettuce, tomato, cucumber',amount:'to serve'},{name:'Mango chutney or hot sauce',amount:'to serve'}],
+    steps:['Mix chicken with curry powder, garlic, ginger, lime juice, oil, salt. Marinate 1h+.','Preheat Dome to 400°C.','Cook chicken thighs in cast iron pan in Dome 10–15 min, turning halfway, until cooked through and charred at edges.','Rest 5 min, slice.','Warm roti in Dome 30–60 sec.','Build wraps with chicken, salad, and sauce of choice.'],
+    notes:'A great excuse to fire up the Dome on a weeknight. Keep it simple — marinate, cook, wrap.' },
+
+// ── BEEF ──
+  { id:'gozney-ribeye', title:'Bone-In Ribeye Steak', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/bone-in-ribeye-steak-recipe', style:'Outdoor', difficulty:2, totalTime:'30 min', hydration:'N/A', ovenTemp:'Max → lowest', bakeTime:'10–12 min total', ferment:'None', yield:'Serves 2', differentiator:'Crust formed first. Butter baste. Precision internal temp.',
+    tags:{mealType:['main'],ingredient:['beef'],dietary:['gluten-free']},
+    ingredients:[{name:'Bone-in ribeye steak',amount:'1 (1kg+)'},{name:'Olive oil',amount:'to coat'},{name:'Coarse salt and black pepper',amount:'generous'},{name:'Butter',amount:'50g'},{name:'Fresh herbs (thyme, rosemary)',amount:'few sprigs'},{name:'Garlic',amount:'2 cloves crushed'}],
+    steps:['Bring steak to room temp 30 min. Pat dry.','Season on board: roll in salt and pepper mix, coat with oil.','Preheat cast iron pan in Dome until smoking. Add splash of oil, place steak in pressing down.','Cook ~8 min until crust forms and fat caramelizes.','Remove pan from Dome. Add butter, herbs, garlic. Baste as butter melts.','Turn Dome to lowest. Return pan, cook 2–3 more min basting constantly.','Check temp: 51°C = medium rare. Rest 10 min before slicing.'],
+    notes:'The high-heat stone + rolling flame creates a crust no stovetop can match. Target 51°C for medium rare.' },
+
+  { id:'gozney-ribeye-beans', title:'Ribeye with Bacon & Cannellini Beans', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/ribeye-steak-with-bacon-cannellini-beans-with-gremolata', style:'Outdoor', difficulty:2, totalTime:'6–48h marinate + 30 min cook', hydration:'N/A', ovenTemp:'High', bakeTime:'~5 min per side', ferment:'6h–2 day marinate', yield:'Serves 2', differentiator:'Long marinade. Gremolata finish. Braised beans alongside.',
+    tags:{mealType:['main'],ingredient:['beef','pork'],dietary:['gluten-free']},
+    ingredients:[{name:'Ribeye steaks',amount:'2'},{name:'Marinade (oil, garlic, herbs, acid)',amount:'to taste'},{name:'Bacon lardons',amount:'100g'},{name:'Onion (diced)',amount:'1'},{name:'Garlic clove',amount:'1'},{name:'Cannellini beans',amount:'400g tin'},{name:'Chicken stock',amount:'150ml'},{name:'Parsley (gremolata)',amount:'handful'},{name:'Lemon zest (gremolata)',amount:'1'},{name:'Garlic (gremolata)',amount:'1 clove'}],
+    steps:['Marinate steaks in oil, garlic, herbs 6h–2 days. Remove, bring to room temp.','Make gremolata: combine parsley, lemon zest, minced garlic. Set aside.','Heat grill pan in Dome until smoking. Season steaks. Cook 3 min, flip, add butter and herbs, cook 1.5 min more.','Rest steaks. In same pan: cook lardons, add onion, garlic, beans, stock. Heat through.','Stir gremolata through beans. Plate, top with sliced steak.'],
+    notes:'Half the time on the second side due to rolling flame — watch closely.' },
+
+  { id:'gozney-steak-sandwich', title:'Steak Sandwich', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/steak-sandwich', style:'Outdoor', difficulty:2, totalTime:'40 min', hydration:'N/A', ovenTemp:'High → low', bakeTime:'8–10 min', ferment:'None', yield:'Serves 2', differentiator:'Caramelized onions, charred tomatoes, Dijon-basted. Ciabatta base.',
+    tags:{mealType:['main'],ingredient:['beef'],dietary:['dairy-free']},
+    ingredients:[{name:'Sirloin or rump steak',amount:'400g'},{name:'Ciabatta',amount:'1 loaf'},{name:'Red onion rounds',amount:'2 large'},{name:'Red wine vinegar',amount:'2 tbsp'},{name:'Sugar',amount:'1 tsp'},{name:'Bay leaf',amount:'1'},{name:'Cherry tomatoes',amount:'200g'},{name:'Dijon mustard',amount:'3 tbsp'},{name:'Olive oil',amount:'to coat'},{name:'Mayonnaise',amount:'to serve'},{name:'Watercress',amount:'handful'}],
+    steps:['Onions: tray with vinegar, sugar, salt, bay leaf. Foil. Low Dome 10–12 min. Set aside.','Preheat griddle pan to smoking. Season and oil steak. Cook 2–3 min.','Remove, brush both sides with Dijon. Return to Dome, cook 6–8 min more brushing with mustard. Rest.','Toss tomatoes with oil, paprika, salt. Add to hot pan, return to Dome until breaking down. Add rosemary.','Lower flame, toast ciabatta cut-side down, rubbed in resting juices.','Build: mayo, onions, tomatoes, watercress, sliced steak.'],
+    notes:'The Dijon glaze caramelizes on the steak creating an incredible crust. Don\'t skip the mustard baste.' },
+
+  { id:'gozney-beef-short-ribs-mash', title:'Beef Short Ribs, Mash & Bread Rolls', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/beef-short-ribs-mash-and-bread-rolls', style:'Outdoor', difficulty:3, totalTime:'3–4 hours', hydration:'N/A', ovenTemp:'Low and slow', bakeTime:'2.5–3 hours', ferment:'None', yield:'Serves 4', differentiator:'Full feast. Short ribs + mash + homemade rolls. All from the Dome.',
+    tags:{mealType:['main'],ingredient:['beef']},
+    ingredients:[{name:'Beef short ribs',amount:'4 bone-in'},{name:'Onion, carrot, celery',amount:'1 each'},{name:'Red wine',amount:'250ml'},{name:'Beef stock',amount:'500ml'},{name:'Thyme and bay',amount:'few sprigs'},{name:'Strong bread flour (rolls)',amount:'300g'},{name:'Active dry yeast (rolls)',amount:'3g'},{name:'Water (rolls)',amount:'200ml'},{name:'Salt (rolls)',amount:'6g'},{name:'Potatoes',amount:'800g'},{name:'Butter + cream (mash)',amount:'generous'}],
+    steps:['Brown short ribs in cast iron in Dome at high heat. Remove.','Add onion, carrot, celery to same pan, soften. Add wine, reduce. Add stock, herbs, return ribs.','Cover tightly with foil. Low Dome 2.5–3 hours until pulling away from bone.','Make bread roll dough: mix flour, yeast, water, salt. Knead, rest 1h. Shape, prove 30 min. Bake in Dome.','Boil potatoes, mash with butter and cream. Season.','Plate short ribs over mash, spoon over juices, serve with rolls.'],
+    notes:'This is the full Dome showcase — everything cooked in one session. The ribs get better the longer they go.' },
+
+  { id:'gozney-smoked-short-ribs', title:'Smoked Beef Short Ribs', source:'Gozney · Matt Cross', sourceUrl:'https://us.gozney.com/blogs/recipes/smoked-beef-short-ribs-recipe', style:'Outdoor', difficulty:3, totalTime:'4–5 hours', hydration:'N/A', ovenTemp:'Low and slow', bakeTime:'3–4 hours', ferment:'None', yield:'Serves 4', differentiator:'Coffee rub. Low and slow smoke. Fall-off-the-bone bark.',
+    tags:{mealType:['main'],ingredient:['beef']},
+    ingredients:[{name:'Beef short ribs (bone-in rack)',amount:'2kg'},{name:'Ground coffee',amount:'2 tbsp'},{name:'Smoked paprika',amount:'2 tbsp'},{name:'Brown sugar',amount:'1 tbsp'},{name:'Garlic powder',amount:'1 tbsp'},{name:'Onion powder',amount:'1 tbsp'},{name:'Salt',amount:'2 tbsp'},{name:'Black pepper',amount:'1 tbsp'}],
+    steps:['Mix coffee rub ingredients. Coat ribs generously. Rest 1h or overnight.','Set Dome to low and slow (150–160°C). Add wood for smoke.','Place ribs bone-side down. Cook 3–4 hours until deep bark forms and meat pulls away from bone.','Rest 20 min wrapped in foil before slicing.'],
+    notes:'The coffee rub creates an incredible bark. Low and slow is non-negotiable — patience is the ingredient.' },
+
+  { id:'gozney-short-rib-tacos', title:'Smoked Short Rib Tacos', source:'Gozney · Matt Cross', sourceUrl:'https://us.gozney.com/blogs/recipes/smoked-beef-short-rib-taco-recipe', style:'Outdoor', difficulty:3, totalTime:'4–5 hours', hydration:'N/A', ovenTemp:'Low and slow', bakeTime:'3–4 hours', ferment:'None', yield:'Serves 6', differentiator:'Coffee rub smoked ribs. Chipotle molasses BBQ sauce. Quick pickled limes.',
+    tags:{mealType:['main'],ingredient:['beef'],dietary:['dairy-free']},
+    ingredients:[{name:'Beef short ribs',amount:'2kg'},{name:'Coffee dry rub',amount:'as above'},{name:'Chipotle in adobo',amount:'2 tbsp'},{name:'Molasses',amount:'2 tbsp'},{name:'Ketchup',amount:'100g'},{name:'Apple cider vinegar',amount:'2 tbsp'},{name:'Brown sugar',amount:'1 tbsp'},{name:'Limes (pickled)',amount:'4'},{name:'Corn tortillas',amount:'12'},{name:'Coriander, slaw',amount:'to garnish'}],
+    steps:['Smoke ribs as per smoked short rib recipe. Pull meat from bones while warm.','Make BBQ sauce: combine chipotle, molasses, ketchup, vinegar, sugar. Simmer 10 min.','Quick pickle limes: halve, salt, press for 30 min.','Warm tortillas in Dome.','Build tacos: pulled short rib, BBQ sauce, pickled lime squeeze, slaw, coriander.'],
+    notes:'The pulled short rib is the hero — the BBQ sauce and pickled limes just amplify it.' },
+
+// ── LAMB ──
+  { id:'gozney-harissa-lamb', title:'Harissa Lamb Shoulder', source:'Gozney · Matt Cross', sourceUrl:'https://us.gozney.com/blogs/recipes/harissa-lamb-recipe', style:'Outdoor', difficulty:3, totalTime:'3–4 hours', hydration:'N/A', ovenTemp:'300°C → foil-covered slow', bakeTime:'2–3 hours slow', ferment:'None', yield:'Serves 6–8', differentiator:'Wood-fired. Spiced dry rub. Slow-cooked until pulling from the bone.',
+    tags:{mealType:['main'],ingredient:['lamb'],dietary:['gluten-free','dairy-free']},
+    ingredients:[{name:'Lamb shoulder',amount:'2–2.5kg'},{name:'Cumin seeds',amount:'2 tsp'},{name:'Coriander seeds',amount:'2 tsp'},{name:'Fennel seeds',amount:'1 tsp'},{name:'Smoked paprika',amount:'2 tsp'},{name:'Harissa paste',amount:'3 tbsp'},{name:'Onions, peppers, tomatoes, garlic, fennel',amount:'as vegetable base'},{name:'Rosemary',amount:'few sprigs'},{name:'Lamb or chicken stock',amount:'200ml'}],
+    steps:['Create wood fire in Dome.','Toast cumin, coriander, fennel seeds in pan, grind in pestle and mortar with remaining dry spices and salt.','Rub lamb shoulder with oil then dry rub. Place on top of vegetables in tray with rosemary.','Cook at 300°C/575°F until lamb develops good colour.','Pour in stock, cover with foil, return to Dome to slow cook until meat pulls from bone.','Pull lamb, pour cooking juices over to serve.'],
+    notes:'The wood fire is key here — smoke gets into the meat during that initial high-heat phase before the slow cook.' },
+
+  { id:'gozney-smoked-lamb', title:'Rosemary Smoked Lamb Shoulder', source:'Gozney · Tom Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/rosemary-smoked-lamb-shoulder', style:'Outdoor', difficulty:3, totalTime:'3–4 hours', hydration:'N/A', ovenTemp:'170°C → 300°C', bakeTime:'2.5–3 hours', ferment:'None', yield:'Serves 6–8', differentiator:'Rosemary on the embers. Smoke-finish technique. Tom\'s family recipe.',
+    tags:{mealType:['main'],ingredient:['lamb'],dietary:['gluten-free','dairy-free']},
+    ingredients:[{name:'Lamb shoulder',amount:'2kg'},{name:'Salt and olive oil',amount:'to season'},{name:'Rosemary sprigs',amount:'large handful'},{name:'Onions, chilli, thyme, garlic',amount:'for finishing'},{name:'Potatoes',amount:'500g'}],
+    steps:['Preheat Dome to 170°C/340°F.','Season lamb with salt and rub with oil. Place in cast iron pan, cover tightly with foil.','Cook door on 2.5–3 hours until tender and pulling from bone.','Remove, increase to 300°C/572°F. Remove lamb from pan, add onions, chilli, thyme, garlic.','To smoke: reduce to 170°C. Lay rosemary directly on embers. Close door, smoke 10–15 min.','Return lamb and serve hot with roasted vegetables.'],
+    notes:'The rosemary-on-embers smoke finish is the signature move — it takes only 10 minutes but transforms the whole dish.' },
+
+  { id:'gozney-tandoori-lamb', title:'Tandoori Lamb Neck', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/tandoori-lamb-neck', style:'Outdoor', difficulty:2, totalTime:'24h marinate + 15 min cook', hydration:'N/A', ovenTemp:'~850°F (preheat)', bakeTime:'6–7 min', ferment:'24h marinate', yield:'Serves 4', differentiator:'Yogurt marinade. Tandoor-style high heat. Serve with broccoli and rice.',
+    tags:{mealType:['main'],ingredient:['lamb'],dietary:['gluten-free']},
+    ingredients:[{name:'Lamb neck fillets',amount:'600g'},{name:'Plain yoghurt',amount:'150g'},{name:'Garlic (grated)',amount:'3 cloves'},{name:'Ginger (grated)',amount:'2 tsp'},{name:'Cumin, coriander, turmeric, chilli',amount:'1 tsp each'},{name:'Garam masala',amount:'1 tsp'},{name:'Salt',amount:'1 tsp'},{name:'Vegetable oil',amount:'drizzle'},{name:'Broccoli',amount:'1 head'},{name:'Garam masala (broccoli)',amount:'1 tsp'},{name:'Steamed rice',amount:'to serve'},{name:'Fresh coriander and mint',amount:'to serve'}],
+    steps:['Mix marinade: paste spices in pestle and mortar, add yoghurt. Coat lamb, refrigerate 24h.','Bring to room temp 1h before cooking.','Preheat cast iron pan in Dome at high heat.','Drizzle oil on lamb. Cook in hot pan 6–7 min, turning and rotating.','Rest 5 min on board.','Broccoli: tray with olive oil and garam masala, cook in Dome while lamb rests.','Serve with rice, coriander, mint.'],
+    notes:'The high Dome heat replicates tandoor conditions perfectly — dry fierce heat that caramelizes the yogurt marinade.' },
+
+  { id:'gozney-lamb-kofte', title:'Lamb Kofte with Flatbreads', source:'Gozney · Selin Kiazim', sourceUrl:'https://us.gozney.com/blogs/recipes/lamb-kofte-recipe', style:'Outdoor', difficulty:2, totalTime:'1.5 hours + overnight proof', hydration:'N/A', ovenTemp:'~660°F', bakeTime:'8–10 min', ferment:'Flatbread overnight fridge proof', yield:'Serves 4', differentiator:'Spicy tomato sauce. Selin Kiazim\'s Turkish-inspired recipe. Homemade flatbreads.',
+    tags:{mealType:['main'],ingredient:['lamb'],dietary:['dairy-free']},
+    ingredients:[{name:'Minced lamb',amount:'500g'},{name:'Flat-leaf parsley (chopped)',amount:'handful'},{name:'Onion (grated)',amount:'1'},{name:'Salt',amount:'generous'},{name:'Flatbread flour',amount:'300g'},{name:'Active dry yeast (flatbreads)',amount:'3g'},{name:'Olive oil (flatbreads)',amount:'1 tbsp'},{name:'Salt (flatbreads)',amount:'6g'},{name:'Sugar (flatbreads)',amount:'1 tsp'},{name:'Water (flatbreads)',amount:'200ml'},{name:'Tomatoes (sauce)',amount:'400g tin'},{name:'Chilli, garlic (sauce)',amount:'to taste'}],
+    steps:['Flatbread dough: combine flour, yeast, oil, salt, sugar, water. Mix slow 5–10 min. Ball, prove in fridge overnight.','Kofte: combine mince, parsley, grated onion, salt. Mix well. Shape onto skewers.','Make spicy tomato sauce: sauté garlic and chilli, add tomatoes, simmer 15 min.','Cook kofte in Dome at ~350°C 8–10 min turning regularly.','Cook flatbreads from fridge-cold 100g balls, rolled and stretched.','Serve kofte on flatbreads with tomato sauce.'],
+    notes:'Grating the onion rather than chopping keeps the kofte tender and moist.' },
+
+// ── SEAFOOD ──
+  { id:'galetti-salmon', title:'Wood-Fired Glazed Salmon', source:'Gozney · Monica Galetti', sourceUrl:'https://us.gozney.com/blogs/recipes/monica-galettis-3-simple-gozney-dome-recipes', style:'Outdoor', difficulty:1, totalTime:'30 min', hydration:'N/A', ovenTemp:'350–392°F', bakeTime:'15–20 min', ferment:'None', yield:'Serves 4–6', differentiator:'Maple-glazed. Lemon zest finish. Simple tomato salsa.',
+    tags:{mealType:['main'],ingredient:['seafood'],dietary:['gluten-free','dairy-free','pescatarian']},
+    ingredients:[{name:'Side of salmon',amount:'0.5 side'},{name:'Sea salt',amount:'generous'},{name:'Maple syrup',amount:'3 tbsp'},{name:'Lemon zest',amount:'1 lemon'},{name:'Tomatoes (salsa)',amount:'4 medium'},{name:'Spring onions (salsa)',amount:'2'},{name:'Garlic (salsa)',amount:'2 cloves'},{name:'Basil (salsa)',amount:'half bunch'},{name:'Olive oil (salsa)',amount:'100ml'},{name:'Sherry vinegar (salsa)',amount:'50ml'}],
+    steps:['Bring salmon to room temp. Rub with sea salt, rest 15 min.','Brush generously with maple syrup, grate over lemon zest, sprinkle extra salt.','Place on tray. Transfer to Dome at 180–200°C.','Cook 15–20 min, basting and turning periodically, until done and nicely coloured.','Salsa: finely chop tomatoes, spring onions, garlic, basil, grate lemon zest. Transfer to bowl, add oil, sherry vinegar. Season.','Serve salmon with tomato salsa.'],
+    notes:'Simple, quick, and spectacular. The maple glaze caramelizes beautifully in the Dome heat.' },
+
+  { id:'stone-garlic-prawns', title:'Garlic Butter Prawns', source:'Gozney · Matt Stone', sourceUrl:'https://us.gozney.com/blogs/recipes/garlic-prawns', style:'Outdoor', difficulty:1, totalTime:'20 min', hydration:'N/A', ovenTemp:'752°F', bakeTime:'3–5 min', ferment:'None', yield:'Serves 2', differentiator:'Butterflied and stuffed with garlic herb butter. 3 min cook.',
+    tags:{mealType:['main','appetizer'],ingredient:['seafood'],dietary:['gluten-free','pescatarian']},
+    ingredients:[{name:'Large prawns (butterflied)',amount:'8–12'},{name:'Garlic cloves',amount:'4'},{name:'Sea salt and black pepper',amount:'to taste'},{name:'Flat-leaf parsley',amount:'large handful'},{name:'Lemon zest',amount:'1 lemon'},{name:'Unsalted butter (softened)',amount:'100g'},{name:'Olive oil',amount:'splash'},{name:'Lemon juice',amount:'to finish'}],
+    steps:['Garlic butter: pound garlic with salt and pepper to paste. Add parsley, pound to coarse green paste. Add lemon zest and butter, mix to smooth purée.','Drizzle olive oil into skillet to lightly coat.','Stuff each butterflied prawn generously with garlic butter.','Arrange cut-side up in skillet, fitting snugly so they stay upright.','Cook in Dome at 400°C 3–5 min until lightly charred at edges and just opaque.','Squeeze lemon juice over, sprinkle salt. Serve immediately.'],
+    notes:'Snug fit in the pan keeps them upright. Slightly opaque when you pull them — they continue cooking while resting.' },
+
+  { id:'gozney-curry-prawns', title:'Curry Butter Prawns', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/curry-butter-prawns', style:'Outdoor', difficulty:2, totalTime:'30 min', hydration:'N/A', ovenTemp:'850°F', bakeTime:'4–6 min', ferment:'None', yield:'Serves 2–3', differentiator:'Crispy curry leaves. Ginger shallot oil. Silky curry butter sauce.',
+    tags:{mealType:['main','appetizer'],ingredient:['seafood'],dietary:['gluten-free','pescatarian']},
+    ingredients:[{name:'Large prawns (butterflied)',amount:'500g'},{name:'Ginger shallot oil',amount:'3 tbsp'},{name:'Curry paste',amount:'2 tbsp'},{name:'Palm sugar',amount:'1 tsp'},{name:'Fresh curry leaves',amount:'10–15'},{name:'Neutral oil',amount:'splash'},{name:'Butter',amount:'50g'},{name:'Lime or lemon',amount:'to finish'}],
+    steps:['Marinate prawns in ginger shallot oil and salt.','Preheat Dome to 450°C. Heat cast iron until smoking. Add neutral oil, add curry leaves — they will spit and crackle. Cook 10–15 sec until crisp. Remove.','Use remaining fragrant oil. Add curry paste and palm sugar, stir quickly to release aromatics and caramelize sugar.','Add marinated prawns, toss to coat.','Cook 2–4 min shaking pan halfway, until butter is bubbling and prawns lightly charred.','Squeeze lime over, scatter crispy curry leaves. Serve with bread or rice.'],
+    notes:'The curry leaf oil is the secret layer. Don\'t skip it — the fragrant base transforms the whole sauce.' },
+
+  { id:'gozney-pilpil-prawns', title:'Plank-Cooked Pil Pil Prawns', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/plank-cooked-pil-pil-prawns-recipe', style:'Outdoor', difficulty:2, totalTime:'30 min + 4h plank soak', hydration:'N/A', ovenTemp:'Low flame', bakeTime:'4 min', ferment:'None', yield:'Serves 2', differentiator:'Cedar plank. Background smokiness. Roasted garlic oil sauce.',
+    tags:{mealType:['main','appetizer'],ingredient:['seafood'],dietary:['gluten-free','dairy-free','pescatarian']},
+    ingredients:[{name:'Prawns (shelled and deveined)',amount:'8–10'},{name:'Cedar plank (soaked 4h)',amount:'1'},{name:'Garlic bulb',amount:'1'},{name:'Olive oil',amount:'100ml'},{name:'Parsley (chopped)',amount:'2 tbsp'},{name:'Smoked paprika, curry powder, garlic powder, herbs de Provence, chilli, cayenne, oregano, salt',amount:'pil pil mix'}],
+    steps:['Soak cedar plank in water 4+ hours.','Wrap garlic bulb in foil, roast in Dome 15 min.','Mix pil pil seasoning. Toss prawns in 3 tbsp pil pil + olive oil. Lay on plank.','Turn flame to lowest. Place plank in front third of Dome. Cook 2 min, rotate, 2 more min.','Squeeze roasted garlic into bowl with half the olive oil, break up with fork.','Add hot prawns, remaining oil, parsley. Toss together.'],
+    notes:'The soaked plank smokes gently without catching fire, adding a subtle background smokiness that no other technique replicates.' },
+
+  { id:'gozney-chilli-prawn-skewers', title:'Sweet Chilli Prawn Skewers', source:'Gozney', sourceUrl:'https://us.gozney.com/blogs/recipes/sweet-chilli-prawn-skewers-recipe', style:'Outdoor', difficulty:1, totalTime:'45 min', hydration:'N/A', ovenTemp:'~750°F', bakeTime:'3 min', ferment:'30–60 min marinate', yield:'Serves 2', differentiator:'Shell-on for moisture. Sweet chilli glaze. 3-min cook.',
+    tags:{mealType:['main','appetizer'],ingredient:['seafood'],dietary:['gluten-free','dairy-free','pescatarian']},
+    ingredients:[{name:'Large prawns shell-on',amount:'6'},{name:'Sweet chilli sauce',amount:'6 tbsp'},{name:'Wooden skewers (soaked 30 min)',amount:'6'},{name:'Lime wedges',amount:'to serve'},{name:'Dried oregano',amount:'to serve'}],
+    steps:['Trim prawn legs and sharp horn. Devein using a cocktail stick through the shell gap.','Toss prawns with sweet chilli sauce. Marinate fridge 30–60 min.','Skewer through gap between clacker and tail.','Cook on preheated griddle pan in Dome ~3 min total, turning once.','Serve with lime and oregano.'],
+    notes:'Shell-on cooking retains moisture at high temp — the charred shell is part of the experience.' },
+
+  { id:'tiernan-seafood-party', title:'Crab Fried Rice & Seafood Party', source:'Gozney · Lee Tiernan', sourceUrl:'https://us.gozney.com/blogs/recipes/wood-fired-seafood-party', style:'Outdoor', difficulty:3, totalTime:'1 hour', hydration:'N/A', ovenTemp:'650°F', bakeTime:'15–20 min', ferment:'None', yield:'Serves 6–8', differentiator:'Crab fried rice + garlic butter prawns + flatbread. Full feast.',
+    tags:{mealType:['main'],ingredient:['seafood'],dietary:['dairy-free','pescatarian']},
+    ingredients:[{name:'White crab meat',amount:'200g'},{name:'Cooked rice',amount:'400g'},{name:'Wind-dried pork sausage (lap cheong)',amount:'2'},{name:'Spring onions',amount:'4'},{name:'Ginger and chilli',amount:'to taste'},{name:'Shredded cabbage',amount:'handful'},{name:'Soy sauce, fish sauce, MSG, white pepper, coriander',amount:'to season'},{name:'Crispy pig skin puffs',amount:'to garnish'},{name:'Butterflied prawns',amount:'500g'},{name:'Wild garlic butter',amount:'100g'},{name:'Flatbread dough',amount:'400g'}],
+    steps:['Heat Dome to 650°F. Heat sauté pan, add lap cheong — render fat, colour slightly.','Add spring onion whites, soften. Add ginger and chilli, cook 2 min. Add rice, heat through.','Add cabbage and oil, return to Dome, let catch and wilt. Pour in soy and fish sauce.','Stir in MSG, sugar, white pepper, coriander, crispy onions, spring onion greens, lime juice, crab meat, dried shrimp. Top with pig skin puffs.','Garlic prawns: arrange butterflied prawns in pan. Cook few min. Add wild garlic butter, melt over, finish with chilli and lemon.','Flatbreads: cook dough balls stretched to peel shape in Dome.'],
+    notes:'This is a full session feast. Cook the rice and flatbreads in sequence while the prawns finish last, hot from the oven.' },
+
+// ── PORK ──
+  { id:'gozney-pork-sisig', title:'Pork Belly Sisig', source:'Gozney · Budgie Montoya', sourceUrl:'https://us.gozney.com/blogs/recipes/pork-belly-sisig', style:'Outdoor', difficulty:2, totalTime:'1.5 hours + pork belly prep', hydration:'N/A', ovenTemp:'~750°F', bakeTime:'15–20 min', ferment:'None', yield:'Serves 4', differentiator:'Filipino classic. Sizzling cast iron finish. Calamansi and chilli.',
+    tags:{mealType:['main'],ingredient:['pork'],dietary:['gluten-free','dairy-free']},
+    ingredients:[{name:'Pork belly (cooked, chopped)',amount:'500g'},{name:'Chicken liver (optional)',amount:'100g'},{name:'White onion (diced)',amount:'1 large'},{name:'Red chillies (sliced)',amount:'3'},{name:'Garlic (minced)',amount:'4 cloves'},{name:'Soy sauce',amount:'2 tbsp'},{name:'Calamansi or lime juice',amount:'3 tbsp'},{name:'Mayonnaise',amount:'2 tbsp'},{name:'Salt and pepper',amount:'to taste'},{name:'Spring onions',amount:'to garnish'}],
+    steps:['Preheat cast iron sizzle plate in Dome to very high heat.','Add pork belly and liver (if using) to plate, sear until crispy.','Add onion, chilli, garlic — cook until softened.','Season with soy sauce, calamansi, salt and pepper.','Add mayonnaise, toss through.','Serve sizzling directly from the cast iron. Garnish with spring onions.'],
+    notes:'Sisig is all about the sizzle and the balance of salty, sour, and fatty. Serve immediately while it\'s still crackling.' },
+
+]; // end RECIPES
+
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/data/calc.js
+   Dough calculator style presets. No logic, no functions.
+   To add a preset: append an object to CALC_PRESETS.
+   All yeast values are active dry yeast percentages.
+   ═══════════════════════════════════════════════════════════ */
+
+const CALC_PRESETS = [
+  {
+    name: 'Neapolitan',
+    hydration: 62, salt: 2.8, yeast: 0.07, oil: 0, ballWeight: 270,
+    note: 'No oil. Flour, water, salt, yeast only (AVPN). Low yeast + cold ferment 24–72h. Active dry yeast = approx 1/3 fresh yeast weight.'
+  },
+  {
+    name: 'Neo-Neo',
+    hydration: 65, salt: 2.8, yeast: 0.05, oil: 0, ballWeight: 270,
+    note: 'Slightly higher hydration. Still no oil ideally. Cold ferment 24–48h.'
+  },
+  {
+    name: 'New York',
+    hydration: 63, salt: 2.5, yeast: 0.13, oil: 2.5, ballWeight: 330,
+    note: 'Oil in dough. High-gluten bread flour essential. Cold bulk ferment 24–72h.'
+  },
+  {
+    name: 'Detroit',
+    hydration: 70, salt: 2.5, yeast: 0.17, oil: 3, ballWeight: 500,
+    note: 'Higher hydration for airy interior. Double rise in pan.'
+  },
+  {
+    name: 'Roman',
+    hydration: 80, salt: 2.5, yeast: 0.07, oil: 2, ballWeight: 600,
+    note: 'Very high hydration — almost pourable. Long cold ferment 48–72h essential.'
+  },
+  {
+    name: 'Sicilian',
+    hydration: 75, salt: 2.5, yeast: 0.17, oil: 2, ballWeight: 500,
+    note: 'High hydration for pillowy interior. Long pan proof essential.'
+  },
+];
+
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/js/filters.js
+   Dropdown filter engine. Handles both Pizza and Cookbook tabs.
+   Depends on: nothing (reads DOM data attributes only)
+   ═══════════════════════════════════════════════════════════ */
+
+// ── STATE ─────────────────────────────────────────────────
+const cbFilters = { mealType: 'all', ingredient: 'all', dietary: 'all' };
+let pizzaFilter = 'all';
+
+// ── DROPDOWN OPEN/CLOSE ───────────────────────────────────
+
+// Toggle one dropdown open, close all others
+function toggleFdd(id) {
+  const isOpen = document.getElementById(id).classList.contains('open');
+  document.querySelectorAll('.fdd').forEach(d => d.classList.remove('open'));
+  if (!isOpen) document.getElementById(id).classList.add('open');
+}
+
+// Close all dropdowns when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.fdd')) {
+    document.querySelectorAll('.fdd').forEach(d => d.classList.remove('open'));
+  }
+});
+
+// ── DROPDOWN BUTTON STATE ─────────────────────────────────
+
+// Update button label, highlight state, and checkmarks
+function updateFddBtn(fddId, val, defaultLabel) {
+  const fdd = document.getElementById(fddId);
+  const btn = fdd.querySelector('.fdd-btn');
+  const labelEl = btn.querySelector('.fdd-label');
+  const isAll = val === 'all';
+  const displayVal = val.charAt(0).toUpperCase() + val.slice(1).replace(/-/g, ' ');
+  labelEl.textContent = isAll ? defaultLabel : defaultLabel + ': ' + displayVal;
+  btn.classList.toggle('has-selection', !isAll);
+  fdd.querySelectorAll('.fdd-option').forEach(o => {
+    o.classList.toggle('selected', o.dataset.val === val);
+  });
+}
+
+// ── COOKBOOK FILTERS ──────────────────────────────────────
+
+function setCbFilter(dim, val, fddId, optEl) {
+  cbFilters[dim] = val;
+  const labels = { mealType: 'Meal Type', ingredient: 'Ingredient', dietary: 'Dietary' };
+  updateFddBtn(fddId, val, labels[dim]);
+  document.getElementById(fddId).classList.remove('open');
+  applyCbFilters();
+}
+
+function applyCbFilters() {
+  const cards = document.querySelectorAll('#recipes-grid .recipe-card');
+  let count = 0;
+  cards.forEach(card => {
+    const mealOk = cbFilters.mealType === 'all' || (card.dataset.mealtype || '').includes(cbFilters.mealType);
+    const ingOk  = cbFilters.ingredient === 'all' || (card.dataset.ingredient || '').includes(cbFilters.ingredient);
+    const dietOk = cbFilters.dietary === 'all' || (card.dataset.dietary || '').includes(cbFilters.dietary);
+    const show = mealOk && ingOk && dietOk;
+    card.style.display = show ? '' : 'none';
+    if (show) count++;
+  });
+  document.getElementById('recipes-count').textContent = count + ' recipes';
+  document.getElementById('no-results').style.display = count === 0 ? 'block' : 'none';
+  const anyActive = Object.values(cbFilters).some(v => v !== 'all');
+  const clearBtn = document.getElementById('cb-clear');
+  if (clearBtn) clearBtn.classList.toggle('visible', anyActive);
+}
+
+function clearCbFilters() {
+  cbFilters.mealType = 'all';
+  cbFilters.ingredient = 'all';
+  cbFilters.dietary = 'all';
+  updateFddBtn('fdd-mealtype', 'all', 'Meal Type');
+  updateFddBtn('fdd-ingredient', 'all', 'Ingredient');
+  updateFddBtn('fdd-dietary', 'all', 'Dietary');
+  applyCbFilters();
+}
+
+// ── PIZZA FILTER ──────────────────────────────────────────
+
+function filterPizzaDd(val, optEl) {
+  pizzaFilter = val;
+  updateFddBtn('fdd-pizzastyle', val, 'Pizza Style');
+  document.getElementById('fdd-pizzastyle').classList.remove('open');
+  const cards = document.querySelectorAll('#pizza-grid .pizza-card');
+  let count = 0;
+  cards.forEach(card => {
+    const show = val === 'all' || (card.dataset.filter || '').includes(val);
+    card.style.display = show ? '' : 'none';
+    if (show) count++;
+  });
+  document.getElementById('pizza-count').textContent = count + ' styles';
+  const clearBtn = document.getElementById('pizza-clear');
+  if (clearBtn) clearBtn.classList.toggle('visible', val !== 'all');
+}
+
+function clearPizzaFilter() {
+  filterPizzaDd('all', null);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/js/pizza.js
+   Pizza tab: card render, Level 2 style detail, Level 3 from style.
+   Depends on: STYLES (data/styles.js), RECIPES (data/recipes.js),
+               buildRecipeBody() (cookbook.js)
+   ═══════════════════════════════════════════════════════════ */
+
+// ── LEVEL 1 — RENDER PIZZA GRID ───────────────────────────
+
+function renderPizza() {
+  const grid = document.getElementById('pizza-grid');
+  grid.innerHTML = '';
+  STYLES.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'pizza-card card-enter';
+    card.dataset.filter = s.filterTags.join(' ');
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.onclick = () => openStyleDetail(s.id, card);
+
+    const imgHtml = s.image
+      ? `<img class="pizza-card-image" src="${s.image}" alt="${s.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+         <div class="pizza-card-image-fallback" style="display:none;"><span>${s.title}</span></div>`
+      : `<div class="pizza-card-image-fallback"><span>${s.title}</span></div>`;
+
+    // Character LEFT, Hydration RIGHT
+    card.innerHTML = `
+      ${imgHtml}
+      <div class="pizza-card-body">
+        <div class="pizza-card-name">${s.title}</div>
+        <div class="pizza-card-liner">${s.liner}</div>
+        <div class="pizza-card-stats">
+          <div class="pizza-card-stat">
+            <span class="pizza-stat-label">Character</span>
+            <span class="pizza-stat-value">${s.character}</span>
+          </div>
+          <div class="pizza-card-stat">
+            <span class="pizza-stat-label">Hydration</span>
+            <span class="pizza-stat-value hydration">${s.hydration}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById('pizza-count').textContent = STYLES.length + ' styles';
+}
+
+// ── LEVEL 2 — STYLE DETAIL MODAL ─────────────────────────
+
+function openStyleDetail(id, cardEl) {
+  const s = STYLES.find(x => x.id === id);
+  if (!s) return;
+  const first = cardEl.getBoundingClientRect();
+
+  // Hero image
+  document.getElementById('sd-hero-wrap').innerHTML = s.image
+    ? `<img class="style-detail-hero" src="${s.image}" alt="${s.title}" onerror="this.style.display='none';">`
+    : `<div class="style-detail-hero-fallback"></div>`;
+
+  document.getElementById('sd-title').textContent = s.title;
+  document.getElementById('sd-meta').innerHTML = `
+    <span class="badge ${s.badgeClass}">${s.badge}</span>
+    <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);">${s.origin}</span>
+  `;
+
+  // Linked recipes
+  const matched = RECIPES.filter(r => s.recipeIds.includes(r.id));
+  const recipeHTML = matched.length > 0
+    ? matched.map(r => {
+        const parts = r.source.split('·').map(x => x.trim());
+        return `
+          <div class="sd-recipe-card" onclick="openRecipeFromStyle('${r.id}')">
+            <div class="sd-recipe-main">
+              <div class="sd-recipe-title">${r.title}</div>
+              <div class="sd-recipe-author">${parts[0]}${parts[1] ? ' · ' + parts[1] : ''}</div>
+              <div class="sd-recipe-diff">${r.differentiator}</div>
+            </div>
+            <div class="sd-recipe-meta">
+              <span class="sd-recipe-hydration">${r.hydration}</span>
+              <span class="sd-recipe-time">${r.totalTime}</span>
+            </div>
+            <span class="sd-recipe-arrow">→</span>
+          </div>`;
+      }).join('')
+    : `<div class="sd-no-recipes">No recipes yet for this style.</div>`;
+
+  document.getElementById('sd-body').innerHTML = `
+    <div class="sd-specs">
+      ${s.specs.map(sp => `
+        <div class="sd-spec">
+          <div class="sd-spec-label">${sp.label}</div>
+          <div class="sd-spec-value${sp.hot ? ' hot' : ''}">${sp.value}</div>
+        </div>`).join('')}
+    </div>
+    <div class="sd-notes">${s.notes}</div>
+    <div class="sd-section-label">Recipes for this style</div>
+    <div class="sd-recipes-grid">${recipeHTML}</div>
+  `;
+
+  // FLIP animation
+  const detail = document.getElementById('style-detail');
+  const overlay = document.getElementById('style-overlay');
+  detail.classList.add('open');
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const targetW = Math.min(680, vw - 48);
+  const targetH = Math.min(vh - 60, 760);
+  detail.style.cssText = `transition:none;left:${first.left}px;top:${first.top}px;width:${first.width}px;height:${first.height}px;opacity:0;border-radius:12px;`;
+  overlay.classList.add('open');
+  requestAnimationFrame(() => { requestAnimationFrame(() => {
+    detail.style.transition = 'left .35s cubic-bezier(.34,1.2,.64,1),top .35s cubic-bezier(.34,1.2,.64,1),width .35s cubic-bezier(.34,1.2,.64,1),height .35s cubic-bezier(.34,1.2,.64,1),opacity .25s ease,border-radius .3s ease';
+    detail.style.left = `${(vw - targetW) / 2}px`;
+    detail.style.top = `${(vh - targetH) / 2}px`;
+    detail.style.width = `${targetW}px`;
+    detail.style.height = `${targetH}px`;
+    detail.style.opacity = '1';
+    detail.style.borderRadius = '16px';
+    overlay.classList.add('visible');
+  }); });
+}
+
+function closeStyleDetail() {
+  const detail = document.getElementById('style-detail');
+  const overlay = document.getElementById('style-overlay');
+  detail.style.transition = 'opacity .2s ease,transform .2s ease';
+  detail.style.opacity = '0';
+  detail.style.transform = 'scale(.97)';
+  overlay.classList.remove('visible');
+  setTimeout(() => {
+    detail.classList.remove('open');
+    detail.style.transform = '';
+    overlay.classList.remove('open');
+  }, 220);
+}
+
+// ── LEVEL 3 — RECIPE FROM STYLE MODAL ────────────────────
+
+function openRecipeFromStyle(recipeId) {
+  const r = RECIPES.find(x => x.id === recipeId);
+  if (!r) return;
+  const sourceLink = r.sourceUrl
+    ? `<a href="${r.sourceUrl}" style="color:var(--red-light);" target="_blank">${r.source} ↗</a>`
+    : r.source;
+  document.getElementById('exp-title').textContent = r.title;
+  document.getElementById('exp-meta').innerHTML = `
+    <span class="exp-source-tag">${r.style}</span>
+    <span style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;">${sourceLink}</span>
+  `;
+  document.getElementById('exp-body').innerHTML = buildRecipeBody(r);
+
+  const expanded = document.getElementById('recipe-expanded');
+  const overlay = document.getElementById('flip-overlay');
+  expanded.classList.add('open');
+  overlay.classList.add('open');
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const targetW = Math.min(640, vw - 48);
+  const targetH = Math.min(vh - 80, 680);
+  expanded.style.cssText = `transition:none;left:${(vw-targetW)/2}px;top:${(vh-targetH)/2}px;width:${targetW}px;height:${targetH}px;opacity:0;transform:scale(.96);`;
+  requestAnimationFrame(() => { requestAnimationFrame(() => {
+    expanded.style.transition = 'opacity .25s ease,transform .25s cubic-bezier(.34,1.2,.64,1)';
+    expanded.style.opacity = '1';
+    expanded.style.transform = 'scale(1)';
+    overlay.classList.add('visible');
+  }); });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/js/cookbook.js
+   Cookbook tab: card render, expanded recipe view.
+   Depends on: RECIPES (data/recipes.js)
+   ═══════════════════════════════════════════════════════════ */
+
+// ── RENDER COOKBOOK GRID ──────────────────────────────────
+
+function renderRecipes() {
+  const grid = document.getElementById('recipes-grid');
+  grid.innerHTML = '';
+  let count = 0;
+
+  RECIPES.forEach((r, i) => {
+    // Skip pizza doughs — they belong to the Pizza tab
+    if (r.cookbookHidden) return;
+    count++;
+
+    const card = document.createElement('div');
+    card.className = 'recipe-card card-enter';
+    card.dataset.mealtype = (r.tags.mealType || []).join(' ');
+    card.dataset.ingredient = (r.tags.ingredient || []).join(' ');
+    card.dataset.dietary = (r.tags.dietary || []).join(' ');
+    card.style.animationDelay = (count * 0.02) + 's';
+    card.onclick = () => openExpanded(r.id, card);
+
+    const dots = [1,2,3].map(d =>
+      `<div class="diff-dot ${d <= r.difficulty ? 'filled' : ''}"></div>`
+    ).join('');
+
+    const parts = r.source.split('·').map(s => s.trim());
+    const brand = parts[0];
+    const author = parts[1] || '';
+
+    // Tag pills — ingredient + dietary, skip bread-dough (too generic), max 3
+    const tagPills = [...(r.tags.ingredient || []), ...(r.tags.dietary || [])]
+      .filter(t => t !== 'bread-dough')
+      .slice(0, 3)
+      .map(t => `<span class="recipe-tag">${t}</span>`)
+      .join('');
+
+    card.innerHTML = `
+      <div class="recipe-card-top">
+        <div class="recipe-card-title">${r.title}</div>
+        <span class="recipe-card-source">${brand}</span>
+      </div>
+      ${author ? `<div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:-4px;">${author}</div>` : ''}
+      <div class="recipe-card-desc">${r.differentiator}</div>
+      ${tagPills ? `<div class="recipe-card-tags">${tagPills}</div>` : ''}
+      <div class="recipe-card-stats">
+        <div class="recipe-card-stat">
+          <span class="recipe-card-stat-label">Time</span>
+          <span class="recipe-card-stat-value neutral">${r.totalTime}</span>
+        </div>
+        <div class="recipe-card-stat" style="margin-left:auto;">
+          <div class="diff-dots">${dots}</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('recipes-count').textContent = count + ' recipes';
+}
+
+// ── SHARED RECIPE BODY BUILDER ────────────────────────────
+// Used by both cookbook.js (openExpanded) and pizza.js (openRecipeFromStyle)
+
+function buildRecipeBody(r) {
+  const hasIngredients = r.ingredients && r.ingredients.length > 0;
+  const hasSteps = r.steps && r.steps.length > 0;
+  return `
+    <div class="exp-specs">
+      <div class="exp-spec"><div class="exp-spec-label">Time</div><div class="exp-spec-value">${r.totalTime}</div></div>
+      <div class="exp-spec"><div class="exp-spec-label">Temp</div><div class="exp-spec-value hot">${r.ovenTemp || '—'}</div></div>
+      <div class="exp-spec"><div class="exp-spec-label">Bake</div><div class="exp-spec-value">${r.bakeTime || '—'}</div></div>
+      <div class="exp-spec"><div class="exp-spec-label">Yield</div><div class="exp-spec-value">${r.yield || '—'}</div></div>
+      <div class="exp-spec"><div class="exp-spec-label">Ferment</div><div class="exp-spec-value">${r.ferment || '—'}</div></div>
+      <div class="exp-spec"><div class="exp-spec-label">Hydration</div><div class="exp-spec-value hot">${r.hydration || '—'}</div></div>
+    </div>
+    ${hasIngredients ? `
+      <div class="exp-section-title">Ingredients</div>
+      <ul class="exp-ingredients">
+        ${r.ingredients.map(ing => `
+          <li><span>${ing.name}</span><span class="exp-ing-amount">${ing.amount}</span></li>
+        `).join('')}
+      </ul>` : ''}
+    ${hasSteps ? `
+      <div class="exp-section-title">Method</div>
+      <ol class="exp-steps">
+        ${r.steps.map((step, i) => `
+          <li><span class="exp-step-num">0${i + 1}</span><span>${step}</span></li>
+        `).join('')}
+      </ol>` : ''}
+    ${r.notes ? `
+      <div class="exp-section-title">Notes</div>
+      <div class="exp-notes"><strong>Note:</strong> ${r.notes}</div>` : ''}
+    <div class="exp-section-title">My notes</div>
+    <div class="exp-personal-notes" style="color:var(--text3);font-style:italic;">
+      No notes yet — add your own observations after testing.
+    </div>
+  `;
+}
+
+// ── OPEN RECIPE EXPANDED ──────────────────────────────────
+
+function openExpanded(id, cardEl) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  const first = cardEl.getBoundingClientRect();
+  const sourceLink = r.sourceUrl
+    ? `<a href="${r.sourceUrl}" style="color:var(--red-light);" target="_blank">${r.source} ↗</a>`
+    : r.source;
+
+  document.getElementById('exp-title').textContent = r.title;
+  document.getElementById('exp-meta').innerHTML = `
+    <span class="exp-source-tag">${r.style}</span>
+    <span style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;">${sourceLink}</span>
+  `;
+  document.getElementById('exp-body').innerHTML = buildRecipeBody(r);
+
+  const expanded = document.getElementById('recipe-expanded');
+  expanded.classList.add('open');
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const targetW = Math.min(640, vw - 48);
+  const targetH = Math.min(vh - 80, 680);
+  expanded.style.cssText = `transition:none;left:${first.left}px;top:${first.top}px;width:${first.width}px;height:${first.height}px;opacity:0;border-radius:10px;`;
+
+  const overlay = document.getElementById('flip-overlay');
+  overlay.classList.add('open');
+  requestAnimationFrame(() => { requestAnimationFrame(() => {
+    expanded.style.transition = 'left .35s cubic-bezier(.34,1.2,.64,1),top .35s cubic-bezier(.34,1.2,.64,1),width .35s cubic-bezier(.34,1.2,.64,1),height .35s cubic-bezier(.34,1.2,.64,1),opacity .25s ease,border-radius .3s ease';
+    expanded.style.left = `${(vw - targetW) / 2}px`;
+    expanded.style.top = `${(vh - targetH) / 2}px`;
+    expanded.style.width = `${targetW}px`;
+    expanded.style.height = `${targetH}px`;
+    expanded.style.opacity = '1';
+    expanded.style.borderRadius = '16px';
+    overlay.classList.add('visible');
+  }); });
+}
+
+function closeExpanded() {
+  const expanded = document.getElementById('recipe-expanded');
+  const overlay = document.getElementById('flip-overlay');
+  expanded.style.transition = 'opacity .2s ease,transform .2s ease';
+  expanded.style.opacity = '0';
+  expanded.style.transform = 'scale(.95)';
+  overlay.classList.remove('visible');
+  setTimeout(() => {
+    expanded.classList.remove('open');
+    expanded.style.transform = '';
+    overlay.classList.remove('open');
+  }, 220);
+}
+
+// ── SHARED VIEW SWITCHER ──────────────────────────────────
+
+function showView(name, tab) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  tab.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SliceLab — src/js/calc.js
+   Dough calculator: preset render, slider logic, output table.
+   Depends on: CALC_PRESETS (data/calc.js)
+   ═══════════════════════════════════════════════════════════ */
+
+let currentPreset = 0;
+
+// ── RENDER PRESET BUTTONS ─────────────────────────────────
+
+function renderCalcPresets() {
+  const grid = document.getElementById('preset-grid');
+  grid.innerHTML = '';
+  CALC_PRESETS.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'style-preset' + (i === 0 ? ' active' : '');
+    el.onclick = () => applyPreset(i, el);
+    el.innerHTML = `
+      <div class="style-preset-name">${p.name}</div>
+      <div class="style-preset-hydration">${p.hydration}% hydration</div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+// ── APPLY A PRESET ────────────────────────────────────────
+
+function applyPreset(i, el) {
+  document.querySelectorAll('.style-preset').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  currentPreset = i;
+  const p = CALC_PRESETS[i];
+  document.getElementById('hydration').value = p.hydration;
+  document.getElementById('salt').value = p.salt;
+  document.getElementById('yeast').value = p.yeast;
+  document.getElementById('oil').value = p.oil;
+  document.getElementById('ballweight').value = p.ballWeight;
+  updateCalc();
+}
+
+// ── CALCULATE AND RENDER OUTPUT ───────────────────────────
+
+function updateCalc() {
+  const balls      = parseInt(document.getElementById('balls').value);
+  const ballWeight = parseInt(document.getElementById('ballweight').value);
+  const hydration  = parseFloat(document.getElementById('hydration').value);
+  const saltPct    = parseFloat(document.getElementById('salt').value);
+  const yeastPct   = parseFloat(document.getElementById('yeast').value);
+  const oilPct     = parseFloat(document.getElementById('oil').value);
+
+  // Update slider display labels
+  document.getElementById('balls-display').textContent      = balls;
+  document.getElementById('ballweight-display').textContent = ballWeight + 'g';
+  document.getElementById('hydration-display').textContent  = hydration + '%';
+  document.getElementById('salt-display').textContent       = saltPct.toFixed(1) + '%';
+  document.getElementById('yeast-display').textContent      = yeastPct.toFixed(2) + '%';
+  document.getElementById('oil-display').textContent        = oilPct.toFixed(1) + '%';
+
+  // Baker's percentage math
+  const totalDough = balls * ballWeight;
+  const divisor    = 1 + (hydration / 100) + (saltPct / 100) + (yeastPct / 100) + (oilPct / 100);
+  const flour  = Math.round(totalDough / divisor);
+  const water  = Math.round(flour * hydration / 100);
+  const salt   = Math.round(flour * saltPct / 100);
+  const yeast  = Math.round(flour * yeastPct / 100 * 10) / 10;
+  const oil    = Math.round(flour * oilPct / 100);
+
+  // Update summary stats
+  document.getElementById('out-total').textContent = totalDough;
+  document.getElementById('out-flour').textContent = flour;
+  document.getElementById('out-ball').textContent  = ballWeight;
+  document.getElementById('out-balls').textContent = balls;
+
+  // Build ingredient table rows
+  const rows = [
+    { name: 'Flour',              pct: '100%',                    grams: flour },
+    { name: 'Water',              pct: hydration + '%',            grams: water },
+    { name: 'Salt',               pct: saltPct.toFixed(1) + '%',   grams: salt  },
+    { name: 'Yeast (active dry)', pct: yeastPct.toFixed(2) + '%',  grams: yeast },
+  ];
+  if (oilPct > 0) rows.push({ name: 'Olive oil', pct: oilPct.toFixed(1) + '%', grams: oil });
+
+  document.getElementById('calc-table').innerHTML = rows
+    .map(r => `<tr><td>${r.name}</td><td class="pct">${r.pct}</td><td>${r.grams}g</td></tr>`)
+    .join('');
+
+  // Preset note
+  document.getElementById('calc-notes').innerHTML =
+    `<strong>${CALC_PRESETS[currentPreset].name} note:</strong> ${CALC_PRESETS[currentPreset].note}`;
+}
+
+// ── INIT ─────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderPizza();
+  renderRecipes();
+  applyCbFilters();
+  renderCalcPresets();
+  updateCalc();
+});
+</script>
+</body>
+</html>

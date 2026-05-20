@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SliceLab — Cook's Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- INJECT:CSS -->
+</head>
+<body>
+<div class="app">
+
+  <nav>
+    <div class="nav-logo">Slice<span>Lab</span><span class="nav-logo-sub">Cook's Reference</span></div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showView('pizza', this)">Pizza</div>
+      <div class="nav-tab" onclick="showView('recipes', this)">Cookbook</div>
+      <div class="nav-tab" onclick="showView('calc', this)">Dough Calc</div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ═══ PIZZA TAB ═══════════════════════════════════════ -->
+    <div id="view-pizza" class="view active">
+      <div class="section-header">
+        <div class="section-title">Pizza Styles</div>
+        <div class="section-count" id="pizza-count">13 styles</div>
+      </div>
+      <div class="filter-bar">
+        <div class="fdd" id="fdd-pizzastyle">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-pizzastyle')">
+            <span class="fdd-label">Pizza Style</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="filterPizzaDd('all',this)">All Styles</div>
+            <div class="fdd-option" data-val="neapolitan" onclick="filterPizzaDd('neapolitan',this)">Neapolitan</div>
+            <div class="fdd-option" data-val="new-york" onclick="filterPizzaDd('new-york',this)">New York</div>
+            <div class="fdd-option" data-val="london" onclick="filterPizzaDd('london',this)">London</div>
+            <div class="fdd-option" data-val="roman" onclick="filterPizzaDd('roman',this)">Roman</div>
+            <div class="fdd-option" data-val="deep-dish" onclick="filterPizzaDd('deep-dish',this)">Deep Dish</div>
+            <div class="fdd-option" data-val="tavern" onclick="filterPizzaDd('tavern',this)">Thin & Cracker</div>
+            <div class="fdd-option" data-val="pan" onclick="filterPizzaDd('pan',this)">Sicilian & Pan</div>
+          </div>
+        </div>
+        <button class="filter-clear" id="pizza-clear" onclick="clearPizzaFilter()">Clear</button>
+      </div>
+      <div class="pizza-grid" id="pizza-grid"></div>
+    </div>
+
+    <!-- ═══ COOKBOOK TAB ═════════════════════════════════════ -->
+    <div id="view-recipes" class="view">
+      <div class="section-header">
+        <div class="section-title">Cookbook</div>
+        <div class="section-count" id="recipes-count"></div>
+      </div>
+      <div class="filter-bar">
+        <div class="fdd" id="fdd-mealtype">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-mealtype')">
+            <span class="fdd-label">Meal Type</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="setCbFilter('mealType','all','fdd-mealtype',this)">All</div>
+            <div class="fdd-option" data-val="main" onclick="setCbFilter('mealType','main','fdd-mealtype',this)">Main</div>
+            <div class="fdd-option" data-val="baking" onclick="setCbFilter('mealType','baking','fdd-mealtype',this)">Baking</div>
+            <div class="fdd-option" data-val="dessert" onclick="setCbFilter('mealType','dessert','fdd-mealtype',this)">Dessert</div>
+            <div class="fdd-option" data-val="breakfast" onclick="setCbFilter('mealType','breakfast','fdd-mealtype',this)">Breakfast</div>
+            <div class="fdd-option" data-val="appetizer" onclick="setCbFilter('mealType','appetizer','fdd-mealtype',this)">Appetizer</div>
+            <div class="fdd-option" data-val="side" onclick="setCbFilter('mealType','side','fdd-mealtype',this)">Side</div>
+          </div>
+        </div>
+        <div class="fdd" id="fdd-ingredient">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-ingredient')">
+            <span class="fdd-label">Ingredient</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="setCbFilter('ingredient','all','fdd-ingredient',this)">All</div>
+            <div class="fdd-option" data-val="chicken" onclick="setCbFilter('ingredient','chicken','fdd-ingredient',this)">Chicken</div>
+            <div class="fdd-option" data-val="beef" onclick="setCbFilter('ingredient','beef','fdd-ingredient',this)">Beef</div>
+            <div class="fdd-option" data-val="pork" onclick="setCbFilter('ingredient','pork','fdd-ingredient',this)">Pork</div>
+            <div class="fdd-option" data-val="lamb" onclick="setCbFilter('ingredient','lamb','fdd-ingredient',this)">Lamb</div>
+            <div class="fdd-option" data-val="seafood" onclick="setCbFilter('ingredient','seafood','fdd-ingredient',this)">Seafood</div>
+            <div class="fdd-option" data-val="vegetables" onclick="setCbFilter('ingredient','vegetables','fdd-ingredient',this)">Vegetables</div>
+            <div class="fdd-option" data-val="bread-dough" onclick="setCbFilter('ingredient','bread-dough','fdd-ingredient',this)">Bread & Dough</div>
+            <div class="fdd-option" data-val="eggs-dairy" onclick="setCbFilter('ingredient','eggs-dairy','fdd-ingredient',this)">Eggs & Dairy</div>
+            <div class="fdd-option" data-val="fruit" onclick="setCbFilter('ingredient','fruit','fdd-ingredient',this)">Fruit</div>
+          </div>
+        </div>
+        <div class="fdd" id="fdd-dietary">
+          <div class="fdd-btn" onclick="toggleFdd('fdd-dietary')">
+            <span class="fdd-label">Dietary</span>
+            <span class="fdd-chevron">▼</span>
+          </div>
+          <div class="fdd-panel">
+            <div class="fdd-option selected" data-val="all" onclick="setCbFilter('dietary','all','fdd-dietary',this)">All</div>
+            <div class="fdd-option" data-val="vegetarian" onclick="setCbFilter('dietary','vegetarian','fdd-dietary',this)">Vegetarian</div>
+            <div class="fdd-option" data-val="pescatarian" onclick="setCbFilter('dietary','pescatarian','fdd-dietary',this)">Pescatarian</div>
+            <div class="fdd-option" data-val="gluten-free" onclick="setCbFilter('dietary','gluten-free','fdd-dietary',this)">Gluten Free</div>
+            <div class="fdd-option" data-val="dairy-free" onclick="setCbFilter('dietary','dairy-free','fdd-dietary',this)">Dairy Free</div>
+          </div>
+        </div>
+        <button class="filter-clear" id="cb-clear" onclick="clearCbFilters()">Clear all</button>
+      </div>
+      <div class="recipe-cards-grid" id="recipes-grid"></div>
+      <div class="no-results" id="no-results" style="display:none;">No recipes match these filters.</div>
+    </div>
+
+    <!-- ═══ DOUGH CALC TAB ═══════════════════════════════════ -->
+    <div id="view-calc" class="view">
+      <div class="section-header">
+        <div class="section-title">Dough Calculator</div>
+        <div class="section-count">Baker's percentages</div>
+      </div>
+      <div class="calc-layout">
+        <div class="calc-panel">
+          <div class="calc-title">Style preset</div>
+          <div class="calc-subtitle">Pick a style to pre-fill specs</div>
+          <div class="style-preset-grid" id="preset-grid"></div>
+          <div class="calc-divider"></div>
+          <div class="calc-row"><div class="calc-label">Number of dough balls<span id="balls-val">4</span></div><div class="range-row"><input type="range" id="balls" min="1" max="12" value="4" step="1" oninput="updateCalc()"><span class="range-val" id="balls-display">4</span></div></div>
+          <div class="calc-row"><div class="calc-label">Ball weight (g)<span id="weight-val">280g</span></div><div class="range-row"><input type="range" id="ballweight" min="200" max="450" value="280" step="5" oninput="updateCalc()"><span class="range-val" id="ballweight-display">280g</span></div></div>
+          <div class="calc-row"><div class="calc-label">Hydration<span id="hydration-val">62%</span></div><div class="range-row"><input type="range" id="hydration" min="50" max="90" value="62" step="1" oninput="updateCalc()"><span class="range-val" id="hydration-display">62%</span></div></div>
+          <div class="calc-divider"></div>
+          <div class="calc-row"><div class="calc-label">Salt %<span id="salt-val">2.8%</span></div><div class="range-row"><input type="range" id="salt" min="1.5" max="4" value="2.8" step="0.1" oninput="updateCalc()"><span class="range-val" id="salt-display">2.8%</span></div></div>
+          <div class="calc-row"><div class="calc-label">Yeast % (active dry)<span id="yeast-val">0.2%</span></div><div class="range-row"><input type="range" id="yeast" min="0.05" max="2" value="0.2" step="0.05" oninput="updateCalc()"><span class="range-val" id="yeast-display">0.2%</span></div></div>
+          <div class="calc-row"><div class="calc-label">Oil %<span id="oil-val">0%</span></div><div class="range-row"><input type="range" id="oil" min="0" max="8" value="0" step="0.5" oninput="updateCalc()"><span class="range-val" id="oil-display">0%</span></div></div>
+        </div>
+        <div>
+          <div class="calc-panel">
+            <div class="output-header">Output — grams per batch</div>
+            <div class="output-stats">
+              <div class="stat-card"><div class="stat-label">Total dough</div><div class="stat-value" id="out-total">1120</div><div class="stat-unit">grams</div></div>
+              <div class="stat-card"><div class="stat-label">Total flour</div><div class="stat-value" id="out-flour">672</div><div class="stat-unit">grams</div></div>
+              <div class="stat-card"><div class="stat-label">Per ball</div><div class="stat-value" id="out-ball">280</div><div class="stat-unit">grams</div></div>
+              <div class="stat-card"><div class="stat-label">Balls</div><div class="stat-value" id="out-balls">4</div><div class="stat-unit">pizzas</div></div>
+            </div>
+            <table class="ingredients-table">
+              <thead><tr><th>Ingredient</th><th class="pct" style="text-align:right;padding-right:16px">Baker's %</th><th style="text-align:right">Grams</th></tr></thead>
+              <tbody id="calc-table"></tbody>
+            </table>
+            <div id="calc-notes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ LEVEL 2 — STYLE DETAIL OVERLAY ══════════════════════ -->
+<div class="style-overlay" id="style-overlay" onclick="closeStyleDetail()"></div>
+<div class="style-detail" id="style-detail">
+  <div id="sd-hero-wrap"></div>
+  <div class="style-detail-header">
+    <div><div class="style-detail-title" id="sd-title"></div><div class="style-detail-meta" id="sd-meta"></div></div>
+    <div class="sd-close" onclick="closeStyleDetail()">✕</div>
+  </div>
+  <div class="style-detail-body" id="sd-body"></div>
+</div>
+
+<!-- ═══ LEVEL 3 — RECIPE DEEP DIVE ══════════════════════════ -->
+<div class="flip-overlay" id="flip-overlay" onclick="closeExpanded()"></div>
+<div class="recipe-expanded" id="recipe-expanded">
+  <div class="exp-header">
+    <div><div class="exp-title" id="exp-title"></div><div class="exp-meta" id="exp-meta"></div></div>
+    <div class="exp-close" onclick="closeExpanded()">✕</div>
+  </div>
+  <div class="exp-body" id="exp-body"></div>
+</div>
+
+<!-- INJECT:JS -->
+</body>
+</html>
